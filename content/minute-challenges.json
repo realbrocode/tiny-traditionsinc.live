@@ -1,0 +1,64 @@
+{
+ "challenges": [
+  {
+   "name": "Candy Cane Hook",
+   "supplies": "Candy canes, a table",
+   "how": "Hold one candy cane in your mouth. Use it to hook and lift as many candy canes as you can from the table."
+  },
+  {
+   "name": "Jingle Shake",
+   "supplies": "An empty tissue box, string, 6 jingle bells or ornaments",
+   "how": "Tie the box to your waist with the bells inside. Shake, wiggle and dance until every bell falls out. No hands!"
+  },
+  {
+   "name": "Cookie Face",
+   "supplies": "Cookies",
+   "how": "Place a cookie on your forehead. Move it down into your mouth using only your face. No hands. How many can you do?"
+  },
+  {
+   "name": "Snowball Scoop",
+   "supplies": "Cotton balls, a spoon, two bowls",
+   "how": "Hold the spoon in your mouth. Move cotton ‘snowballs’ from one bowl to the other."
+  },
+  {
+   "name": "Mitten Unwrap",
+   "supplies": "Oven mitts or thick gloves, a small wrapped gift",
+   "how": "Wear the oven mitts and unwrap the gift as fast as you can."
+  },
+  {
+   "name": "Cup Tree",
+   "supplies": "36 plastic cups",
+   "how": "Stack the cups into a tree shape, 8 on the bottom down to 1 on top. Then unstack them all."
+  },
+  {
+   "name": "Penguin Waddle",
+   "supplies": "A ball or balloon, two chairs",
+   "how": "Squeeze the ball between your knees and waddle around the chair and back without dropping it."
+  },
+  {
+   "name": "Ornament Stack",
+   "supplies": "Plastic ornaments or round sweets",
+   "how": "Stack ornaments on top of each other. The tallest tower standing for 3 seconds wins."
+  },
+  {
+   "name": "Bow Head",
+   "supplies": "Gift bows, a teammate",
+   "how": "Stick as many bows as you can on your teammate’s head and face. Count the bows that stay on."
+  },
+  {
+   "name": "Snowman Wrap",
+   "supplies": "Toilet paper rolls, a teammate",
+   "how": "Wrap your teammate in toilet paper like a snowman. Most covered snowman wins."
+  },
+  {
+   "name": "Bell Toss",
+   "supplies": "Jingle bells or candies, a cup",
+   "how": "Stand behind a line and toss bells into the cup, one at a time. Most in the cup wins."
+  },
+  {
+   "name": "Present Stack",
+   "supplies": "Empty boxes or wrapped gifts",
+   "how": "Stack the boxes into a tower using only one hand. It must stand for 3 seconds."
+  }
+ ]
+}

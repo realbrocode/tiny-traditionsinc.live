@@ -1,0 +1,58 @@
+{
+ "levels": {
+  "Easy": [
+   "Building a snowman",
+   "Wrapping a present",
+   "Decorating the tree",
+   "Opening a gift",
+   "Ice skating",
+   "Drinking hot cocoa",
+   "Hanging a stocking",
+   "Sledding down a hill",
+   "Throwing a snowball",
+   "Ringing a bell",
+   "Eating a candy cane",
+   "Making a snow angel",
+   "Putting on mittens",
+   "Baking cookies",
+   "Hugging grandma",
+   "Reading a letter"
+  ],
+  "Medium": [
+   "Santa stuck in the chimney",
+   "Untangling the lights",
+   "A reindeer learning to fly",
+   "An elf in a toy shop",
+   "Kissing under the mistletoe",
+   "Shoveling snow",
+   "Carolers at the door",
+   "A penguin sliding on ice",
+   "Waiting up for Santa",
+   "Hiding a present",
+   "A nutcracker cracking nuts",
+   "Shaking a snow globe",
+   "Pulling a Christmas cracker",
+   "Burning the cookies",
+   "Choosing a Christmas tree",
+   "Writing a list to Santa"
+  ],
+  "Tricky": [
+   "Re-gifting a gift you hate",
+   "Last-minute shopping on December 24",
+   "Assembling a toy without instructions",
+   "A snowman melting",
+   "Falling asleep at Christmas dinner",
+   "A reindeer with a cold",
+   "Wearing an itchy sweater",
+   "Getting socks again",
+   "Santa’s sleigh breaking down",
+   "Stepping on a toy in the dark",
+   "A cat attacking the tree",
+   "Taking the family photo",
+   "Eating too much pie",
+   "The dog stealing the turkey",
+   "Being caught peeking at gifts",
+   "Trying to stay awake until midnight"
+  ]
+ }
+}

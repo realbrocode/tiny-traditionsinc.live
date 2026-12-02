@@ -1,0 +1,36 @@
+{
+ "clues": [
+  {
+   "clue": "I’m cold inside and full of treats. Open my door to find more sweets!",
+   "hide_at": "the fridge"
+  },
+  {
+   "clue": "You sleep on me every night. Look under the pillow, hold on tight!",
+   "hide_at": "a bed pillow"
+  },
+  {
+   "clue": "Left and right, we walk all day. Look inside where your toes stay!",
+   "hide_at": "a pair of shoes"
+  },
+  {
+   "clue": "Lights and ornaments, shiny and bright. Look under my branches glowing at night!",
+   "hide_at": "the Christmas tree"
+  },
+  {
+   "clue": "Cartoons and movies, I show them all. Look behind me on the wall!",
+   "hide_at": "the TV"
+  },
+  {
+   "clue": "I spin and spin but never get dizzy. Look inside me when I’m not busy!",
+   "hide_at": "the washing machine"
+  },
+  {
+   "clue": "Knock, knock! Who could be there? Look behind me, if you dare!",
+   "hide_at": "the front door"
+  },
+  {
+   "clue": "You did it! Your search is through. A special present is waiting for you!",
+   "hide_at": "the final gift"
+  }
+ ]
+}

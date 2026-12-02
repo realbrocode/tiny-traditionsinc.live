@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="32" fill="none" stroke="#1F5C46" stroke-width="18"/>
+<circle cx="82.0" cy="50.0" r="4" fill="#FFD465"/><circle cx="72.63642461335039" cy="72.61840579537171" r="4" fill="#FF4F2E"/><circle cx="50.02548245474346" cy="81.9999898538187" r="4" fill="#FFD465"/><circle cx="27.399627365759834" cy="72.65442907674984" r="4" fill="#FF4F2E"/><circle cx="18.000040584718736" cy="50.05096489332758" r="4" fill="#FFD465"/><circle cx="27.32758082584727" cy="27.417674858608745" r="4" fill="#FF4F2E"/><circle cx="49.923552700406994" cy="18.000091315593025" r="4" fill="#FFD465"/><circle cx="72.56426332826953" cy="27.309605105849062" r="4" fill="#FF4F2E"/>
+<path d="M50 80 L36 96 L44 96 L50 86 L56 96 L64 96 Z" fill="#FF4F2E"/><circle cx="50" cy="80" r="7" fill="#FF4F2E"/></svg>
