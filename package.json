@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test --trace off",
-    "gen:svg": "node scripts/gen-svg.mjs"
+    "gen:svg": "node scripts/gen-svg.mjs",
+    "gen:seed": "node scripts/gen-seed.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
