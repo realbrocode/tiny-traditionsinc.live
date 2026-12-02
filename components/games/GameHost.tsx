@@ -5,7 +5,7 @@ import type { GameSlug } from '@/lib/games/registry';
 // Each game is its own chunk, so the host page only downloads the game being played.
 const HOSTS: Record<GameSlug, React.ComponentType<{ serverUnlocked: boolean }>> = {
   'roll-and-swap': dynamic(() => import('./RollAndSwapHost')),
-  bingo: dynamic(() => import('./ComingSoon')),
+  bingo: dynamic(() => import('./BingoHost')),
   trivia: dynamic(() => import('./ComingSoon')),
   charades: dynamic(() => import('./ComingSoon')),
   'most-likely-to': dynamic(() => import('./ComingSoon')),

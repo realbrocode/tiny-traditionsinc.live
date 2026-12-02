@@ -1,0 +1,31 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Bingo cards > pins the algorithm with a snapshot of card 1 1`] = `
+[
+  "Sled",
+  "Bells",
+  "Eggnog",
+  "Penguin",
+  "Angel",
+  "Holly",
+  "Stocking",
+  "Garland",
+  "Tinsel",
+  "Bow",
+  "Cookies",
+  "Nutcracker",
+  "FREE",
+  "Snow Globe",
+  "Polar Bear",
+  "Mittens",
+  "Sweater",
+  "Gingerbread",
+  "Candle",
+  "Wreath",
+  "Lights",
+  "North Pole",
+  "Reindeer",
+  "Scarf",
+  "Hot Cocoa",
+]
+`;

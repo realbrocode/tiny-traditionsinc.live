@@ -15,6 +15,7 @@ export interface PhoneProps<V = unknown> { view: V; me: Me; send: (action: { typ
 
 const PHONES: Record<string, React.ComponentType<PhoneProps<any>>> = { // eslint-disable-line @typescript-eslint/no-explicit-any
   'roll-and-swap': dynamic(() => import('./RollAndSwapPhone')),
+  bingo: dynamic(() => import('./BingoPhone')),
 };
 
 type Stage = 'loading' | 'missing' | 'join' | 'live' | 'kicked' | 'closed';
