@@ -22,7 +22,7 @@ const CALL_LINES = ['Next up…', 'Look for…', 'Who has…', 'Find the…', 'D
 
 export default function BingoHost({ serverUnlocked }: { serverUnlocked: boolean }) {
   const { unlocked, redeem } = useUnlock('bingo', serverUnlocked);
-  const [st, dispatch] = usePersistedReducer<BingoState, BingoAction>('tt:game:bingo', reducer, () => initBingo({ seed: freshSeed(), demoLimit: serverUnlocked ? null : game.demo.limit }), { version: 1 });
+  const [st, dispatch] = usePersistedReducer<BingoState, BingoAction>('tt:game:bingo', reducer, (seed) => initBingo({ seed, demoLimit: serverUnlocked ? null : game.demo.limit }), { version: 1 });
   const [phase, setPhase] = useState<'idle' | 'tumble' | 'reveal'>('idle');
   const [shown, setShown] = useState<string | null>(latest(st));
   const [checkNo, setCheckNo] = useState<number | null>(null);

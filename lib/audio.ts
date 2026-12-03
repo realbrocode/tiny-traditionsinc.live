@@ -134,3 +134,10 @@ export function buzz() {
 export function vibrate(pattern: number | number[]) {
   try { navigator.vibrate?.(pattern); } catch { /* unsupported */ }
 }
+
+/** Snare drumroll that swells, for big reveals. */
+export function drumroll(duration = 1.6) {
+  const a = on(); if (!a) return;
+  const n = Math.floor(duration / 0.045);
+  for (let k = 0; k < n; k++) noiseBurst(a, a.currentTime + k * 0.045, 0.05, 2200, 0.08 + 0.32 * (k / n), 'highpass');
+}

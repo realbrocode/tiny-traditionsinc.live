@@ -1,13 +1,16 @@
 'use client';
 import { useEffect, useReducer, useRef } from 'react';
+import { freshSeed } from './rng';
 
 /**
  * useReducer that saves to localStorage, so a refreshed host screen picks up where it left off.
  * `version` lets us discard saves from older builds whose shape changed.
+ * `init(seed)` renders with a fixed seed on the server and the first client paint (so hydration
+ * matches), then a new game gets a fresh random seed on mount.
  */
-export function usePersistedReducer<S, A>(key: string, reducer: (s: S, a: A) => S, init: () => S, opts: { version?: number; hydrate?: (saved: S) => S } = {}) {
+export function usePersistedReducer<S, A>(key: string, reducer: (s: S, a: A) => S, init: (seed: number) => S, opts: { version?: number; hydrate?: (saved: S) => S } = {}) {
   const v = opts.version ?? 1;
-  const [state, dispatch] = useReducer(reducer, undefined, init);
+  const [state, dispatch] = useReducer(reducer, 1, init);
   const hydrated = useRef(false);
 
   useEffect(() => {
@@ -15,9 +18,14 @@ export function usePersistedReducer<S, A>(key: string, reducer: (s: S, a: A) => 
       const raw = localStorage.getItem(key);
       if (raw) {
         const saved = JSON.parse(raw) as { v: number; s: S };
-        if (saved.v === v) dispatch({ type: '__hydrate', state: opts.hydrate ? opts.hydrate(saved.s) : saved.s } as unknown as A);
+        if (saved.v === v) {
+          dispatch({ type: '__hydrate', state: opts.hydrate ? opts.hydrate(saved.s) : saved.s } as unknown as A);
+          hydrated.current = true;
+          return;
+        }
       }
     } catch { /* ignore */ }
+    dispatch({ type: '__hydrate', state: init(freshSeed()) } as unknown as A);
     hydrated.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

@@ -6,10 +6,10 @@ import type { GameSlug } from '@/lib/games/registry';
 const HOSTS: Record<GameSlug, React.ComponentType<{ serverUnlocked: boolean }>> = {
   'roll-and-swap': dynamic(() => import('./RollAndSwapHost')),
   bingo: dynamic(() => import('./BingoHost')),
-  trivia: dynamic(() => import('./ComingSoon')),
+  trivia: dynamic(() => import('./TriviaHost')),
   charades: dynamic(() => import('./ComingSoon')),
-  'most-likely-to': dynamic(() => import('./ComingSoon')),
-  'this-or-that': dynamic(() => import('./ComingSoon')),
+  'most-likely-to': dynamic(() => import('./MostLikelyHost')),
+  'this-or-that': dynamic(() => import('./ThisOrThatHost')),
   'three-in-five': dynamic(() => import('./ComingSoon')),
   'minute-challenges': dynamic(() => import('./ComingSoon')),
   'left-right': dynamic(() => import('./ComingSoon')),
