@@ -22,7 +22,7 @@ Open http://localhost:3000. Without Supabase settings everything still works on 
 | `npm run build` / `npm start` | Production build / server |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest unit tests (every game reducer, bingo card generation, the studio) |
-| `npm run e2e` | Playwright: TV + 2 phones on Roll & Swap and Bingo (builds and starts its own server on port 3210) |
+| `npm run e2e` | Playwright: TV + 2 phones on Roll & Swap and Bingo, TV + 6 phones on Secret Mission (builds and starts its own server on port 3210) |
 | `npm run gen:seed` | Rebuilds `supabase/seed.sql` from `content/*.json` and the unlock codes |
 | `npm run gen:svg` | Rebuilds `lib/svg.generated.ts` from `assets/svg/` |
 | `python3 scripts/subset-fonts.py` | Rebuilds the WOFF2 fonts in `app/fonts/` (needs `pip install fonttools brotli`) |
@@ -35,10 +35,10 @@ Copy `.env.example` to `.env.local` for local work, and set the same names in Ne
 
 | Name | Where | Required | What it is |
 |---|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | browser + server | yes in production | Public origin, e.g. `https://tinytraditions.netlify.app`. Used for link previews (social cards). Join links and room QR codes use the address the TV is on. |
+| `NEXT_PUBLIC_SITE_URL` | browser + server | yes in production | Public origin: `https://tinytraditionsinc.fun`. Used for link previews (social cards). Join links and room QR codes use the address the TV is on. |
 | `NEXT_PUBLIC_SUPABASE_URL` | browser + server | for phones across devices | Supabase project URL. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser + server | for phones across devices | Supabase anon (public) key. Row-level security keeps it safe to ship. |
-| `SUPABASE_SERVICE_ROLE_KEY` | server only | for rooms, codes, analytics | Service-role key for the API routes. Never expose it to the browser. |
+| `SUPABASE_SERVICE_ROLE_KEY` | server only | no | Optional. The API routes call the `tt_*` database functions, which check their own inputs, so the anon key is enough. If set, it is used instead. Never expose it to the browser. |
 | `UNLOCK_SECRET` | server only | yes in production | Long random string that signs the unlock cookie. Changing it logs every device out of its unlocks. |
 | `TT_LOCAL_ROOMS` | server only | no | `1` allows in-memory rooms in a production build without Supabase (used by the e2e tests). Never set it on Netlify. |
 
@@ -46,19 +46,19 @@ Without the Supabase variables, solo play, unlock codes, the studio and certific
 
 ## Supabase setup
 
-1. Create a project, then apply the schema and seed:
+1. Create a project, then apply the schema (both migrations, in order) and seed:
    ```bash
    supabase db push
    ```
    ```bash
    psql "$DATABASE_URL" -f supabase/seed.sql
    ```
-   (or paste `supabase/migrations/20261201000000_init.sql` and then `supabase/seed.sql` into the SQL editor).
+   (or paste `supabase/migrations/20261201000000_init.sql`, `supabase/migrations/20261203000000_rpc_and_secret_mission.sql` and then `supabase/seed.sql` into the SQL editor).
 2. **Realtime** is used through broadcast and presence channels only (`room:<CODE>`), so no table replication is needed. If you switch on "private channels only", add policies on `realtime.messages`.
 3. **Auth → URL configuration**: set the Site URL to the production origin and add `https://<site>/create/**` (and `http://localhost:3000/create/**` for local work) to the redirect URLs, for the studio's magic-link sign-in.
 4. **Auth → Providers → Email**: keep magic links on; passwords are not used.
 
-Tables: `games`, `unlock_codes`, `rooms`, `players`, `events`, `custom_content`, `plays`, all with row-level security. Rooms hold first names only and are deleted 12 hours after creation by the hourly Netlify scheduled function in `netlify/functions/cleanup-rooms.mts`. `plays` records which game, how many players, whether it was unlocked and for how long: no names, IPs or identifiers.
+Tables: `games`, `unlock_codes`, `rooms`, `players` (with `codename` and `score` for Secret Mission), `assignments` (Secret Mission: which mission each agent got and whether it was done, skipped or caught), `events`, `custom_content`, `plays`, all with row-level security and no anon policies. The API routes reach them only through the `tt_*` functions: `tt_create_room`, `tt_get_room`, `tt_get_state` / `tt_put_state` (check `host_secret`), `tt_join_player`, `tt_lookup_code` and `tt_record_play`. Rooms hold first names only and are deleted 12 hours after creation by the hourly Netlify scheduled function in `netlify/functions/cleanup-rooms.mts`. `plays` records which game, how many players, whether it was unlocked and for how long: no names, IPs or identifiers.
 
 ## Unlock codes
 
@@ -76,6 +76,7 @@ The QR on each PDF opens `/r/<CODE>`, which stores the unlock in a signed cookie
 | `MINU-6B3V` | 60 Second Challenges |
 | `LEFT-1Z5Q` | Left Right |
 | `HUNT-7F2L` | Treasure Hunt |
+| `MISS-4R8N` | Secret Mission |
 | `PBOX-2026` | Everything (Christmas Party Box) |
 
 When Supabase is configured the `unlock_codes` table wins, so a code can be added or retired without a deploy. The built-in list in `lib/server/unlock.ts` is the fallback.
@@ -84,9 +85,7 @@ When Supabase is configured the `unlock_codes` table wins, so a code can be adde
 
 `netlify.toml` builds with `npm run build` on Node 22, declares the Next.js runtime (`@netlify/plugin-nextjs`, which uploaded and CLI builds don't add on their own), and schedules the room cleanup hourly.
 
-**Live site:** https://tinytraditions-7ytw.netlify.app (Netlify team "Bro Code"). Production is public; deploy previews need a Netlify team login. `NEXT_PUBLIC_SITE_URL` and `UNLOCK_SECRET` are set there; the Supabase variables are not yet, so phones can't join from other devices until they are.
-
-The handoff planned for the PDFs to link to `https://tinytraditions.netlify.app/r/<CODE>`, but that Netlify name belongs to someone else, so the site is `tinytraditions-7ytw`. The QR codes need to point at the real address (or at a custom domain: `/r/<CODE>` works on any domain added later).
+**Live site:** https://tinytraditionsinc.fun (Netlify team "Bro Code"). Every PDF's QR code opens `https://tinytraditionsinc.fun/r/<CODE>`. `NEXT_PUBLIC_SITE_URL`, `UNLOCK_SECRET`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are set there.
 
 ## How it fits together
 
@@ -113,4 +112,5 @@ Lighthouse on a production build (`next build && next start`), every host page p
 - **Trivia wrong answers.** `content/trivia.json` came with questions and right answers only. The three wrong answers for each question in `content/trivia-choices.json` were written for this build and are worth a read before Christmas.
 - **Bingo words.** The reference printable shows a "Santa Hat" square, which isn't in `content/bingo.json`. The game uses the JSON list, so add it there (and run `npm run gen:seed`) if it should be in.
 - **Printable cards** in the studio print through the browser's own print-to-PDF (US Letter or A4), rather than a server-rendered PDF. It needs no server work, works offline and matches the on-screen fonts exactly.
-- **QR codes.** `tinytraditions.netlify.app` was taken, so the site is `tinytraditions-7ytw.netlify.app`. Point the PDFs' QR codes there, or at a custom domain, before printing.
+- **QR codes.** Always `https://tinytraditionsinc.fun/r/<CODE>`.
+- **Party Box.** `PBOX-2026` unlocks every game, Secret Mission included. To keep Secret Mission separate, give the Party Box its own list of games.

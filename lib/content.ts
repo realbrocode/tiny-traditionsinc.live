@@ -9,6 +9,7 @@ import threeInFive from '@/content/three-in-five.json';
 import minuteChallenges from '@/content/minute-challenges.json';
 import leftRight from '@/content/left-right.json';
 import treasureHunt from '@/content/treasure-hunt.json';
+import secretMission from '@/content/secret-mission.json';
 import triviaChoices from '@/content/trivia-choices.json';
 import type { SvgName } from './svg.generated';
 
@@ -16,7 +17,10 @@ export interface RollRound { tag: string; name: string; how: string; rules: stri
 export interface WildCard { title: string; text: string }
 export interface TriviaQuestion { q: string; a: string; wrong: [string, string, string] }
 export interface Challenge { name: string; supplies: string; how: string }
-export interface Clue { clue: string; hide_at: string }
+export interface Clue { n: number; clue: string; answer: string }
+export type HuntLevel = 'kids' | 'teens';
+export type MissionType = 'Say it' | 'Do it' | 'Sneaky';
+export interface Mission { n: number; type: MissionType; text: string }
 
 export const ROLL_AND_SWAP = rollAndSwap as { rounds: RollRound[]; wild_cards: WildCard[] };
 export const BINGO_WORDS: string[] = bingo.words;
@@ -32,9 +36,12 @@ export const CHARADES = charades.levels as { Easy: string[]; Medium: string[]; T
 export const MOST_LIKELY_TO: string[] = mostLikelyTo.prompts;
 export const THIS_OR_THAT = thisOrThat.pairs as [string, string][];
 export const THREE_IN_FIVE: string[] = threeInFive.prompts;
-export const MINUTE_CHALLENGES: Challenge[] = minuteChallenges.challenges;
+/** minute-challenges.json uses title/need/how; the game reads name/supplies/how. */
+export const MINUTE_CHALLENGES: Challenge[] = minuteChallenges.games.map((g) => ({ name: g.title, supplies: g.need, how: g.how }));
 export const LEFT_RIGHT_STORY: string = leftRight.story;
-export const TREASURE_HUNT: Clue[] = treasureHunt.clues;
+export const TREASURE_HUNT: Record<HuntLevel, Clue[]> = treasureHunt.levels;
+export const MISSIONS: Mission[] = secretMission.missions as Mission[];
+export const MISSION_SCORING = secretMission.scoring as { complete: number; catch: number; wrong_accusation: number };
 
 /** Picture-bingo: every word in bingo.json mapped to an illustration in our style. */
 export const BINGO_ART: Record<string, SvgName> = {

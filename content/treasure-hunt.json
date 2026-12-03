@@ -1,36 +1,109 @@
 {
- "clues": [
-  {
-   "clue": "I’m cold inside and full of treats. Open my door to find more sweets!",
-   "hide_at": "the fridge"
-  },
-  {
-   "clue": "You sleep on me every night. Look under the pillow, hold on tight!",
-   "hide_at": "a bed pillow"
-  },
-  {
-   "clue": "Left and right, we walk all day. Look inside where your toes stay!",
-   "hide_at": "a pair of shoes"
-  },
-  {
-   "clue": "Lights and ornaments, shiny and bright. Look under my branches glowing at night!",
-   "hide_at": "the Christmas tree"
-  },
-  {
-   "clue": "Cartoons and movies, I show them all. Look behind me on the wall!",
-   "hide_at": "the TV"
-  },
-  {
-   "clue": "I spin and spin but never get dizzy. Look inside me when I’m not busy!",
-   "hide_at": "the washing machine"
-  },
-  {
-   "clue": "Knock, knock! Who could be there? Look behind me, if you dare!",
-   "hide_at": "the front door"
-  },
-  {
-   "clue": "You did it! Your search is through. A special present is waiting for you!",
-   "hide_at": "the final gift"
-  }
- ]
+ "code": "HUNT-7F2L",
+ "levels": {
+  "kids": [
+   {
+    "n": 1,
+    "clue": "Santa’s elves hid a gift for you! First, go where the cold treats live. Open my door and look inside!",
+    "answer": "the fridge"
+   },
+   {
+    "n": 2,
+    "clue": "You sleep on me every single night. Look under your pillow, hold on tight!",
+    "answer": "your pillow"
+   },
+   {
+    "n": 3,
+    "clue": "Left and right, we walk all day. Look inside where your toes stay!",
+    "answer": "a pair of shoes"
+   },
+   {
+    "n": 4,
+    "clue": "Lights and baubles, shiny and bright. Look under my branches glowing at night!",
+    "answer": "the Christmas tree"
+   },
+   {
+    "n": 5,
+    "clue": "Cartoons and movies, I show them all. Look behind me, close to the wall!",
+    "answer": "the TV"
+   },
+   {
+    "n": 6,
+    "clue": "Bubbles and splashes, rubber ducks too. Peek in the bath for your next clue!",
+    "answer": "the bathtub"
+   },
+   {
+    "n": 7,
+    "clue": "Sit on me, snuggle, watch a show. Look under my cushions, high and low!",
+    "answer": "the sofa"
+   },
+   {
+    "n": 8,
+    "clue": "I’m full of stories, big and small. Find me where the books stand tall!",
+    "answer": "the bookshelf"
+   },
+   {
+    "n": 9,
+    "clue": "I spin and spin but never get dizzy. Look inside me when I’m not busy!",
+    "answer": "the washing machine"
+   },
+   {
+    "n": 10,
+    "clue": "You found them all, you clever elf! Your gift is hiding in: ______________",
+    "answer": "the gift (you choose)"
+   }
+  ],
+  "teens": [
+   {
+    "n": 1,
+    "clue": "I show you exactly who you are, but I always get it backwards. Your next clue is on me.",
+    "answer": "a mirror"
+   },
+   {
+    "n": 2,
+    "clue": "The more I work, the wetter I get. Check the one hanging in the bathroom.",
+    "answer": "a towel"
+   },
+   {
+    "n": 3,
+    "clue": "I have a face and two hands, but I can’t hold anything. I run all day without legs.",
+    "answer": "a clock"
+   },
+   {
+    "n": 4,
+    "clue": "I have a tongue but can’t taste, and I spend my whole life tied up.",
+    "answer": "a shoe"
+   },
+   {
+    "n": 5,
+    "clue": "I’m small, but I control the biggest screen in the house. Everyone fights over me.",
+    "answer": "the TV remote"
+   },
+   {
+    "n": 6,
+    "clue": "I have keys but open no doors. I have space but no room. You can enter, but you can’t go inside.",
+    "answer": "a keyboard"
+   },
+   {
+    "n": 7,
+    "clue": "I go up and I go down, yet I never move an inch.",
+    "answer": "the stairs"
+   },
+   {
+    "n": 8,
+    "clue": "I’m full of holes, but I still hold water.",
+    "answer": "a kitchen sponge"
+   },
+   {
+    "n": 9,
+    "clue": "I run all day and never move. I’m cold to everyone, yet everyone opens up to me.",
+    "answer": "the fridge"
+   },
+   {
+    "n": 10,
+    "clue": "Riddle master! The last clue is yours to crack. Your prize is waiting in: ______________",
+    "answer": "the gift (you choose)"
+   }
+  ]
+ }
 }

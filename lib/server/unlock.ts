@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { supabaseAdmin } from './supabase';
+import { supabaseServer } from './supabase';
 import { isGameSlug, type GameSlug } from '../games/registry';
 
 /** The codes printed in the PDFs. Mirrored in supabase/seed.sql; the DB wins when configured. */
@@ -15,6 +15,7 @@ const FALLBACK_CODES: Record<string, GameSlug | '*'> = {
   'MINU-6B3V': 'minute-challenges',
   'LEFT-1Z5Q': 'left-right',
   'HUNT-7F2L': 'treasure-hunt',
+  'MISS-4R8N': 'secret-mission',
   'PBOX-2026': '*',
 };
 
@@ -30,13 +31,13 @@ export function normalizeCode(raw: string): string {
 export async function lookupCode(raw: string): Promise<GameSlug | '*' | null> {
   const code = normalizeCode(raw);
   if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return null;
-  const db = supabaseAdmin();
+  const db = supabaseServer();
   if (db) {
-    const { data, error } = await db.from('unlock_codes').select('game_slug').eq('code', code).maybeSingle();
+    const { data, error } = await db.rpc('tt_lookup_code', { p_code: code });
     if (!error) {
-      if (!data) return null;
-      const slug = data.game_slug as string | null;
-      return slug === null ? '*' : isGameSlug(slug) ? slug : null;
+      const slug = data as string | null;
+      if (!slug) return null;
+      return slug === '*' ? '*' : isGameSlug(slug) ? slug : null;
     }
     console.error('unlock lookup failed, using built-in codes', error.message);
   }

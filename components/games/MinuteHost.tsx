@@ -6,7 +6,7 @@ import { Podium } from '../ui/Podium';
 import { Icon } from '../ui/Icon';
 import { GAME_BY_SLUG, ETSY_SHOP_URL } from '@/lib/games/registry';
 import { MINUTE_CHALLENGES } from '@/lib/content';
-import { minuteReducer, initMinute, current, supplyList, totals, type MinuteState, type MinuteAction } from '@/lib/games/minute';
+import { minuteReducer, initMinute, current, supplyList, totals, MAX_TEAMS, type MinuteState, type MinuteAction } from '@/lib/games/minute';
 import { usePersistedReducer, withHydrate } from '@/lib/usePersistedReducer';
 import { useUnlock } from '@/lib/useUnlock';
 import { bell, CHIME, tick, thump, fanfare, primeAudio } from '@/lib/audio';
@@ -14,6 +14,7 @@ import { say } from '@/lib/speech';
 import { confetti } from '@/lib/fx';
 import { fmtClock } from '@/lib/useClock';
 import type { SvgName } from '@/lib/svg.generated';
+import '@/app/hunt-minute.css';
 
 const game = GAME_BY_SLUG['minute-challenges'];
 const reducer = withHydrate(minuteReducer);
@@ -21,9 +22,29 @@ const AVS: SvgName[] = ['elf', 'santa', 'snowman', 'penguin', 'gingerbread', 're
 
 export default function MinuteHost({ serverUnlocked }: { serverUnlocked: boolean }) {
   const { unlocked, redeem } = useUnlock('minute-challenges', serverUnlocked);
-  const [st, dispatch] = usePersistedReducer<MinuteState, MinuteAction>('tt:game:minute-challenges', reducer, () => initMinute({ demoLimit: serverUnlocked ? null : game.demo.limit }), { version: 1 });
+  const [st, dispatch] = usePersistedReducer<MinuteState, MinuteAction>('tt:game:minute-challenges', reducer, () => initMinute({ demoLimit: serverUnlocked ? null : game.demo.limit }), { version: 2 });
   const [name, setName] = useState('');
+  const [spin, setSpin] = useState<number | null>(null); // challenge shown while the spinner runs
   const ch = current(st);
+
+  // Random game: flick through the titles, slow down, land on one that hasn't been played.
+  const spinRandom = useCallback(() => {
+    primeAudio();
+    if (spin !== null) return;
+    const played = new Set(st.step === 'lineup' ? [] : st.lineup.slice(0, st.step === 'score' ? st.pos + 1 : st.pos));
+    const pool = MINUTE_CHALLENGES.map((_, i) => i).filter((i) => !played.has(i));
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    let k = 0, delay = 60;
+    const step = () => {
+      k++;
+      if (delay > 320) { setSpin(null); bell(CHIME.big); dispatch({ type: 'random', challenge: pick }); return; }
+      setSpin(k % MINUTE_CHALLENGES.length === pick ? (pick + 1) % MINUTE_CHALLENGES.length : Math.floor(Math.random() * MINUTE_CHALLENGES.length));
+      tick(); delay *= 1.12;
+      setTimeout(step, delay);
+    };
+    step();
+  }, [spin, st.step, st.lineup, st.pos, dispatch]);
 
   useEffect(() => { if (unlocked && st.demoLimit !== null) dispatch({ type: 'unlock' }); }, [unlocked, st.demoLimit, dispatch]);
 
@@ -87,11 +108,21 @@ export default function MinuteHost({ serverUnlocked }: { serverUnlocked: boolean
         cast: ['penguin', 'candycane', 'cookie', 'santa', 'elf'],
       }}
     >
+      <div className="mc-arcade">
+      {spin !== null && (
+        <div className="mc-spin" role="status" aria-live="polite">
+          <span className="mc-spin-label">Random game…</span>
+          <b key={spin}>{MINUTE_CHALLENGES[spin].name}</b>
+        </div>
+      )}
       {st.step === 'lineup' && (
         <div className="mc-lineup">
           <section className="mc-pick" aria-label="Pick tonight’s challenges">
-            <h2>Tonight’s lineup</h2>
-            <p className="hint">Tap to add or remove. Use the arrows to change the order.</p>
+            <div className="mc-head">
+              <h2>Tonight’s lineup</h2>
+              <button className="big-btn sm butter mc-spin-btn" onClick={spinRandom} disabled={spin !== null}>Random game</button>
+            </div>
+            <p className="hint">Tap to add or remove. Use the arrows to change the order. Or spin and play a surprise!</p>
             <ol className="mc-grid">
               {MINUTE_CHALLENGES.map((c, i) => {
                 const at = st.lineup.indexOf(i);
@@ -113,12 +144,12 @@ export default function MinuteHost({ serverUnlocked }: { serverUnlocked: boolean
               })}
             </ol>
           </section>
-          <aside className="teams mc-players" aria-label="Players">
-            <h3>Players</h3>
+          <aside className="teams mc-players" aria-label="Teams">
+            <h3>Teams <small>(up to {MAX_TEAMS})</small></h3>
             <form className="mc-add" onSubmit={(e) => { e.preventDefault(); dispatch({ type: 'addContestant', name }); setName(''); }}>
-              <label className="sr-only" htmlFor="mc-name">Player name</label>
-              <input id="mc-name" value={name} maxLength={16} placeholder="First name" onChange={(e) => setName(e.target.value)} />
-              <button className="big-btn sm pine" type="submit" disabled={!name.trim()}>Add</button>
+              <label className="sr-only" htmlFor="mc-name">Team name</label>
+              <input id="mc-name" value={name} maxLength={16} placeholder={st.contestants.length >= MAX_TEAMS ? 'Four teams is the max' : 'Team name, e.g. Elves'} disabled={st.contestants.length >= MAX_TEAMS} onChange={(e) => setName(e.target.value)} />
+              <button className="big-btn sm pine" type="submit" disabled={!name.trim() || st.contestants.length >= MAX_TEAMS}>Add</button>
             </form>
             <ul>
               {st.contestants.map((c, i) => (
@@ -126,7 +157,7 @@ export default function MinuteHost({ serverUnlocked }: { serverUnlocked: boolean
                   <button className="kick" aria-label={`Remove ${c.name}`} onClick={() => dispatch({ type: 'removeContestant', id: c.id })}><Icon name="close" size={14} /></button></li>
               ))}
             </ul>
-            {!st.contestants.length && <p className="fine">Add names to keep score. Or skip it and just play!</p>}
+            {!st.contestants.length && <p className="fine">Add teams to keep score. Or skip it and just play!</p>}
             <button className="big-btn" disabled={!st.lineup.length} onClick={() => { primeAudio(); dispatch({ type: 'lineupDone' }); }}>Start the lineup</button>
           </aside>
         </div>
@@ -150,15 +181,21 @@ export default function MinuteHost({ serverUnlocked }: { serverUnlocked: boolean
             {st.step === 'run' && (
               <div className={`mc-clock ${st.left <= 10 ? 'low' : ''}`} role="timer" aria-label={`${st.left} seconds left`}>
                 <span className="tag light">{ch.name}</span>
-                <b key={st.left <= 10 ? st.left : 'x'}>{fmtClock(st.left)}</b>
-                <div className="mc-bar"><span style={{ width: `${(st.left / st.timerSec) * 100}%` }} /></div>
+                <div className="mc-watch">
+                  <span className="mc-crown" aria-hidden="true" />
+                  <svg viewBox="0 0 200 200" aria-hidden="true">
+                    <circle cx="100" cy="100" r="88" className="mc-ring-bg" />
+                    <circle cx="100" cy="100" r="88" className="mc-ring" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - (st.left / st.timerSec) * 100} />
+                  </svg>
+                  <b key={st.left <= 10 ? st.left : 'x'}>{st.left > 59 ? fmtClock(st.left) : st.left}</b>
+                </div>
               </div>
             )}
 
             {st.step === 'score' && (
               <div className="tt-card mc-card pop">
                 <span className="tag">Time! · {ch.name}</span>
-                <h2>How did everyone do?</h2>
+                <h2>How did each team do?</h2>
                 {st.contestants.length ? (
                   <div className="mc-scores">
                     {st.contestants.map((c, i) => (
@@ -179,12 +216,13 @@ export default function MinuteHost({ serverUnlocked }: { serverUnlocked: boolean
 
             {st.step === 'demo' ? (
               <div className="bg-upsell">
-                <p><b>That’s the {st.demoLimit}-challenge demo!</b> Unlock all 12 challenges with the code in your 60 Second Challenges PDF.</p>
+                <p><b>That’s the {st.demoLimit}-challenge demo!</b> Unlock all {MINUTE_CHALLENGES.length} games with the code in your 60 Second Challenges PDF.</p>
                 <a className="big-btn sm" href={ETSY_SHOP_URL} target="_blank" rel="noopener">Get it on Etsy</a>
               </div>
             ) : (
               <div className="tv-controls">
                 {st.step === 'run' && <button className="big-btn cream sm" onClick={() => dispatch({ type: 'stop' })}>Stop</button>}
+                {(st.step === 'card' || st.step === 'score') && <button className="big-btn sm butter" onClick={spinRandom} disabled={spin !== null}>Random game</button>}
                 <button className="big-btn" onClick={main}>
                   {st.step === 'card' ? 'Start 60 seconds' : st.step === 'run' ? (st.running ? 'Pause' : 'Resume') : st.pos + 1 >= st.lineup.length ? 'Final scores' : 'Next challenge'}
                 </button>
@@ -202,6 +240,7 @@ export default function MinuteHost({ serverUnlocked }: { serverUnlocked: boolean
           )}
         </div>
       )}
+      </div>
     </HostShell>
   );
 }

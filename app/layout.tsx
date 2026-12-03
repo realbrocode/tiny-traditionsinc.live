@@ -8,7 +8,7 @@ const fredoka = localFont({ src: './fonts/Fredoka-VF.woff2', variable: '--font-f
 const unbounded = localFont({ src: './fonts/Unbounded-VF.woff2', variable: '--font-unbounded', display: 'swap', weight: '600' }); // logo letters only, see scripts/subset-fonts.py
 const figtree = localFont({ src: './fonts/Figtree-VF.woff2', variable: '--font-figtree', display: 'swap', weight: '300 900', preload: false });
 
-const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://tinytraditions-7ytw.netlify.app';
+const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://tinytraditionsinc.fun';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),

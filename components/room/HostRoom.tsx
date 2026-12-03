@@ -35,6 +35,10 @@ export function useHostRoom(opts: {
   view: unknown;
   onPlayers: (players: RoomPlayer[]) => void;
   onAction: (playerId: string, action: PhoneAction) => void;
+  /** Per-phone data that only that phone receives (e.g. a secret mission). */
+  privateView?: (playerId: string) => unknown;
+  /** Extra data saved with the room state on the server (e.g. a leaderboard to mirror into tables). */
+  sync?: unknown;
 }): HostRoom {
   const key = `tt:room:${opts.game}`;
   const [status, setStatus] = useState<HostRoom['status']>('off');
@@ -52,6 +56,20 @@ export function useHostRoom(opts: {
   rosterRef.current = roster;
 
   const sendView = useCallback(() => tr.current?.send({ t: 'view', view: JSON.parse(viewRef.current) }), []);
+
+  // Private views: send each phone its own, only when it changed (or when asked / on the heartbeat).
+  const sentPrivate = useRef<Map<string, string>>(new Map());
+  const handled = useRef<Map<string, Set<string>>>(new Map());
+  const sendPrivate = useCallback((ids: string[], force = false) => {
+    const pv = latest.current.privateView;
+    if (!pv || !tr.current) return;
+    for (const id of ids) {
+      const json = JSON.stringify(pv(id) ?? null);
+      if (!force && sentPrivate.current.get(id) === json) continue;
+      sentPrivate.current.set(id, json);
+      tr.current.send({ t: 'direct', to: id, data: { kind: 'private', view: JSON.parse(json) } });
+    }
+  }, []);
 
   const attach = useCallback((s: Saved, initialRoster: RoomPlayer[]) => {
     tr.current?.close();
@@ -72,14 +90,25 @@ export function useHostRoom(opts: {
           return [...r, { id: p.id, name: p.name, avatar: p.avatar }];
         });
         sendView();
+        sendPrivate([p.id], true);
       } else if (m.t === 'action' && typeof m.from === 'string' && m.action && typeof m.action === 'object') {
         if (!rosterRef.current.some((p) => p.id === m.from)) return; // ignore strangers and kicked players
+        // Phones resend until acknowledged, so the same action can arrive twice: run it once.
+        if (typeof m.aid === 'string') {
+          t.send({ t: 'direct', to: m.from, data: { kind: 'ack', aid: m.aid } });
+          const seenSet = handled.current.get(m.from) ?? new Set<string>();
+          if (seenSet.has(m.aid)) return;
+          seenSet.add(m.aid);
+          if (seenSet.size > 200) seenSet.delete(seenSet.values().next().value!);
+          handled.current.set(m.from, seenSet);
+        }
         latest.current.onAction(m.from, m.action as PhoneAction);
       } else if (m.t === 'sync') {
         sendView();
+        if (typeof m.from === 'string') sendPrivate([m.from], true);
       }
     });
-  }, [sendView]);
+  }, [sendView, sendPrivate]);
 
   // Resume a room after a refresh.
   useEffect(() => {
@@ -103,15 +132,27 @@ export function useHostRoom(opts: {
     const i = setInterval(sendView, 5000);
     return () => clearInterval(i);
   }, [status, sendView]);
+  useEffect(() => { if (status === 'live') sendPrivate(rosterRef.current.map((p) => p.id)); });
+  useEffect(() => {
+    if (status !== 'live' || !opts.privateView) return;
+    // Resend every phone's private view now and then, spread out to stay under the realtime rate limit.
+    let k = 0;
+    const i = setInterval(() => {
+      const r = rosterRef.current;
+      if (r.length) sendPrivate([r[k++ % r.length].id], true);
+    }, 700);
+    return () => clearInterval(i);
+  }, [status, sendPrivate, opts.privateView ? 1 : 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Persist the important bits so a refreshed host resumes the room.
+  const syncJson = JSON.stringify(opts.sync ?? null);
   useEffect(() => {
     if (!saved) return;
     const t = setTimeout(() => {
-      fetch(`/api/rooms/${saved.code}/state`, { method: 'PUT', headers: { 'content-type': 'application/json', 'x-host-secret': saved.secret }, body: JSON.stringify({ roster, view: JSON.parse(viewJson) }) }).catch(() => {});
+      fetch(`/api/rooms/${saved.code}/state`, { method: 'PUT', headers: { 'content-type': 'application/json', 'x-host-secret': saved.secret }, body: JSON.stringify({ roster, view: JSON.parse(viewJson), sync: JSON.parse(syncJson) }) }).catch(() => {});
     }, 1500);
     return () => clearTimeout(t);
-  }, [saved, roster, viewJson]);
+  }, [saved, roster, viewJson, syncJson]);
 
   const open = useCallback(async () => {
     if (status === 'opening' || status === 'live') return;
@@ -133,7 +174,7 @@ export function useHostRoom(opts: {
     tr.current?.send({ t: 'closed' });
     tr.current?.close(); tr.current = null;
     try { localStorage.removeItem(key); } catch { /* ignore */ }
-    setSaved(null); setRoster([]); setStatus('off');
+    setSaved(null); setRoster([]); setStatus('off'); sentPrivate.current.clear();
   }, [key]);
 
   const sendTo = useCallback((playerId: string, data: Record<string, unknown>) => tr.current?.send({ t: 'direct', to: playerId, data }), []);
@@ -151,7 +192,7 @@ export function useHostRoom(opts: {
   };
 }
 
-function QR({ url }: { url: string }) {
+export function QR({ url }: { url: string }) {
   const [svg, setSvg] = useState<string | null>(null);
   useEffect(() => {
     let live = true;

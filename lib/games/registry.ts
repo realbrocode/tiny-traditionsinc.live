@@ -3,7 +3,7 @@ import type { CastId } from '../cast';
 
 export type GameSlug =
   | 'roll-and-swap' | 'bingo' | 'trivia' | 'charades' | 'most-likely-to'
-  | 'this-or-that' | 'three-in-five' | 'minute-challenges' | 'left-right' | 'treasure-hunt';
+  | 'this-or-that' | 'three-in-five' | 'minute-challenges' | 'left-right' | 'treasure-hunt' | 'secret-mission';
 
 export const ETSY_SHOP_URL = 'https://www.etsy.com/shop/TinyTraditionsInc';
 
@@ -68,7 +68,7 @@ export const GAMES: GameMeta[] = [
   {
     slug: 'minute-challenges', title: '60 Second Challenges', product: '60 Second Challenges',
     tagline: 'Silly, frantic, one minute at a time.', cover: ['candycane', 'cookie'], host: 'pepper', accent: 'tomato',
-    howTo: ['Pick the challenges for tonight’s lineup.', 'Grab the supplies, then start the 60-second timer.', 'Record scores. Highest total wins.'],
+    howTo: ['Make up to 4 teams, then pick games or spin for a random one.', 'Grab the supplies, then start the 60-second timer.', 'Record scores. Highest team total wins.'],
     demo: { limit: 3, unit: 'challenges' }, phones: 'none', players: '2+ players',
   },
   {
@@ -80,8 +80,14 @@ export const GAMES: GameMeta[] = [
   {
     slug: 'treasure-hunt', title: 'Treasure Hunt', product: 'Treasure Hunt',
     tagline: 'Clues around the house, a prize at the end.', cover: ['stocking', 'star'], host: 'juniper', accent: 'butter',
-    howTo: ['Grown-ups: hide each clue where the list says.', 'Kids read clue 1 and run!', 'Find the last clue to win the treasure.'],
-    demo: { limit: 3, unit: 'clues' }, phones: 'none', players: 'Kids 4–10',
+    howTo: ['Pick Kids (rhymes) or Teens (riddles).', 'Grown-ups hide each card at the answer of the card before.', 'Read clue 1 and run! Tap Found it! at each spot.'],
+    demo: { limit: 3, unit: 'clues' }, phones: 'none', players: 'Kids 4–10 or teens',
+  },
+  {
+    slug: 'secret-mission', title: 'Secret Mission', product: 'Christmas Secret Mission Game',
+    tagline: 'Every guest is a secret agent. Pull off your mission. Don’t get caught.', cover: ['elf', 'gifttag'], host: 'juniper', accent: 'pine',
+    howTo: ['Open a room on the TV. Everyone joins on their own phone.', 'Your phone shows a secret mission. Pull it off without anyone noticing.', 'Spot someone acting odd? Catch them and guess their mission!'],
+    demo: { limit: 6, unit: 'missions' }, phones: 'best', players: '4–20 players',
   },
 ];
 

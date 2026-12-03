@@ -1,64 +1,125 @@
 {
- "challenges": [
+ "code": "MINU-6B3V",
+ "games": [
   {
-   "name": "Candy Cane Hook",
-   "supplies": "Candy canes, a table",
-   "how": "Hold one candy cane in your mouth. Use it to hook and lift as many candy canes as you can from the table."
+   "n": 1,
+   "title": "Candy Cane Hook",
+   "need": "Candy canes, a table",
+   "how": "Hold a candy cane in your mouth. Use it to hook and lift as many candy canes as you can."
   },
   {
-   "name": "Jingle Shake",
-   "supplies": "An empty tissue box, string, 6 jingle bells or ornaments",
-   "how": "Tie the box to your waist with the bells inside. Shake, wiggle and dance until every bell falls out. No hands!"
+   "n": 2,
+   "title": "Jingle Shake",
+   "need": "Tissue box, string, 6 jingle bells",
+   "how": "Tie the box to your waist with the bells inside. Shake and dance until every bell falls out. No hands!"
   },
   {
-   "name": "Cookie Face",
-   "supplies": "Cookies",
-   "how": "Place a cookie on your forehead. Move it down into your mouth using only your face. No hands. How many can you do?"
+   "n": 3,
+   "title": "Cookie Face",
+   "need": "Cookies",
+   "how": "Put a cookie on your forehead. Move it into your mouth using only your face."
   },
   {
-   "name": "Snowball Scoop",
-   "supplies": "Cotton balls, a spoon, two bowls",
+   "n": 4,
+   "title": "Snowball Scoop",
+   "need": "Cotton balls, a spoon, 2 bowls",
    "how": "Hold the spoon in your mouth. Move cotton ‘snowballs’ from one bowl to the other."
   },
   {
-   "name": "Mitten Unwrap",
-   "supplies": "Oven mitts or thick gloves, a small wrapped gift",
+   "n": 5,
+   "title": "Mitten Unwrap",
+   "need": "Oven mitts, a small wrapped gift",
    "how": "Wear the oven mitts and unwrap the gift as fast as you can."
   },
   {
-   "name": "Cup Tree",
-   "supplies": "36 plastic cups",
-   "how": "Stack the cups into a tree shape, 8 on the bottom down to 1 on top. Then unstack them all."
+   "n": 6,
+   "title": "Cup Tree",
+   "need": "36 plastic cups",
+   "how": "Stack the cups into a tree, 8 on the bottom up to 1 on top. Then unstack them all."
   },
   {
-   "name": "Penguin Waddle",
-   "supplies": "A ball or balloon, two chairs",
-   "how": "Squeeze the ball between your knees and waddle around the chair and back without dropping it."
+   "n": 7,
+   "title": "Penguin Waddle",
+   "need": "A ball or balloon, a chair",
+   "how": "Squeeze the ball between your knees. Waddle around the chair and back without dropping it."
   },
   {
-   "name": "Ornament Stack",
-   "supplies": "Plastic ornaments or round sweets",
-   "how": "Stack ornaments on top of each other. The tallest tower standing for 3 seconds wins."
+   "n": 8,
+   "title": "Ornament Stack",
+   "need": "Plastic ornaments or round sweets",
+   "how": "Stack them into a tower. The tallest tower standing for 3 seconds wins."
   },
   {
-   "name": "Bow Head",
-   "supplies": "Gift bows, a teammate",
-   "how": "Stick as many bows as you can on your teammate’s head and face. Count the bows that stay on."
+   "n": 9,
+   "title": "Bow Head",
+   "need": "Gift bows, a teammate",
+   "how": "Stick as many bows as you can on your teammate’s head. Count the bows that stay on."
   },
   {
-   "name": "Snowman Wrap",
-   "supplies": "Toilet paper rolls, a teammate",
-   "how": "Wrap your teammate in toilet paper like a snowman. Most covered snowman wins."
+   "n": 10,
+   "title": "Snowman Wrap",
+   "need": "Toilet paper, a teammate",
+   "how": "Wrap your teammate like a snowman. Most covered snowman wins."
   },
   {
-   "name": "Bell Toss",
-   "supplies": "Jingle bells or candies, a cup",
-   "how": "Stand behind a line and toss bells into the cup, one at a time. Most in the cup wins."
+   "n": 11,
+   "title": "Bell Toss",
+   "need": "Jingle bells or sweets, a cup",
+   "how": "Stand behind a line and toss bells into the cup, one at a time."
   },
   {
-   "name": "Present Stack",
-   "supplies": "Empty boxes or wrapped gifts",
-   "how": "Stack the boxes into a tower using only one hand. It must stand for 3 seconds."
+   "n": 12,
+   "title": "Present Stack",
+   "need": "Empty boxes",
+   "how": "Stack the boxes into a tower using one hand only. It must stand for 3 seconds."
+  },
+  {
+   "n": 13,
+   "title": "Gift Wrap Race",
+   "need": "A box, wrapping paper, tape, a partner",
+   "how": "You each use only one hand. Wrap the box together before the minute ends."
+  },
+  {
+   "n": 14,
+   "title": "Chopstick Sweets",
+   "need": "Chopsticks, small sweets, 2 bowls",
+   "how": "Move sweets from one bowl to the other using chopsticks."
+  },
+  {
+   "n": 15,
+   "title": "Marshmallow Snowman",
+   "need": "Marshmallows, toothpicks",
+   "how": "Build as many 3-ball marshmallow snowmen as you can with one hand."
+  },
+  {
+   "n": 16,
+   "title": "Jingle Spoon Race",
+   "need": "A spoon, a jingle bell",
+   "how": "Carry the bell on a spoon in your mouth across the room and back."
+  },
+  {
+   "n": 17,
+   "title": "Snowflake Blow",
+   "need": "Cotton balls, a straw, a table",
+   "how": "Blow the cotton ball across the table through the straw. Off the edge = start again."
+  },
+  {
+   "n": 18,
+   "title": "Snowflake Cut",
+   "need": "Paper, scissors",
+   "how": "Fold and cut a paper snowflake. The best one, judged by the room, wins."
+  },
+  {
+   "n": 19,
+   "title": "Candy Cane Balance",
+   "need": "Candy canes",
+   "how": "Hang candy canes on your ears, nose and fingers. Most hanging after 60 seconds wins."
+  },
+  {
+   "n": 20,
+   "title": "Sock Snowball Toss",
+   "need": "Rolled-up socks, a laundry basket",
+   "how": "Toss sock ‘snowballs’ into the basket from behind a line."
   }
  ]
 }

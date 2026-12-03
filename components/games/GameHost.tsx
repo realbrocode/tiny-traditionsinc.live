@@ -14,6 +14,7 @@ const HOSTS: Record<GameSlug, React.ComponentType<{ serverUnlocked: boolean }>> 
   'minute-challenges': dynamic(() => import('./MinuteHost')),
   'left-right': dynamic(() => import('./LeftRightHost')),
   'treasure-hunt': dynamic(() => import('./TreasureHuntHost')),
+  'secret-mission': dynamic(() => import('./SecretMissionHost')),
 };
 
 export function GameHost({ slug, unlocked }: { slug: GameSlug; unlocked: boolean }) {
