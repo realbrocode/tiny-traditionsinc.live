@@ -4,13 +4,14 @@ import { HostShell } from '../host/HostShell';
 import { Character } from '../cast/Character';
 import { RingTimer } from '../ui/RingTimer';
 import { Podium } from '../ui/Podium';
+import { TeamBoard } from '../ui/TeamBoard';
 import { GAME_BY_SLUG, ETSY_SHOP_URL } from '@/lib/games/registry';
 import { TRIVIA } from '@/lib/content';
 import { triviaReducer, initTrivia, choicesFor, leaderboard, roundOf, LETTERS, ROUND_SIZE, type TriviaState, type TriviaAction } from '@/lib/games/trivia';
 import { freshSeed } from '@/lib/rng';
 import { usePersistedReducer, withHydrate } from '@/lib/usePersistedReducer';
 import { useUnlock } from '@/lib/useUnlock';
-import { bell, CHIME, tick, ding, boop, fanfare, primeAudio, pop } from '@/lib/audio';
+import { bell, CHIME, tick, ding, fanfare, primeAudio, pop } from '@/lib/audio';
 import { say } from '@/lib/speech';
 import { confetti } from '@/lib/fx';
 import { useHostRoom, PhonesPanel, PlayerStrip } from '../room/HostRoom';
@@ -190,19 +191,7 @@ export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean
         </section>
 
         {solo && (
-          <aside className="teams" aria-label="Team scores">
-            <h3>Scoreboard</h3>
-            {st.teams.map((t, i) => (
-              <div className="team" key={i}>
-                <input aria-label={`Team ${i + 1} name`} value={t.name} onChange={(e) => dispatch({ type: 'teamName', team: i, name: e.target.value })} />
-                <div className="team-score">
-                  <button aria-label={`${t.name} minus one`} onClick={() => { boop(); dispatch({ type: 'teamScore', team: i, delta: -1 }); }}>−1</button>
-                  <output>{t.score}</output>
-                  <button aria-label={`${t.name} plus one`} onClick={() => { bell(CHIME.small); dispatch({ type: 'teamScore', team: i, delta: 1 }); }}>+1</button>
-                </div>
-              </div>
-            ))}
-          </aside>
+          <TeamBoard teams={st.teams} onName={(team, name) => dispatch({ type: 'teamName', team, name })} onScore={(team, delta) => dispatch({ type: 'teamScore', team, delta })} />
         )}
       </div>
 

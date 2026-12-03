@@ -19,6 +19,8 @@ const PHONES: Record<string, React.ComponentType<PhoneProps<any>>> = { // eslint
   trivia: dynamic(() => import('./TriviaPhone')),
   'most-likely-to': dynamic(() => import('./MostLikelyPhone')),
   'this-or-that': dynamic(() => import('./ThisOrThatPhone')),
+  charades: dynamic(() => import('./CharadesPhone')),
+  'three-in-five': dynamic(() => import('./ThreeInFivePhone')),
 };
 
 type Stage = 'loading' | 'missing' | 'join' | 'live' | 'kicked' | 'closed';

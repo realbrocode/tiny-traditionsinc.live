@@ -23,7 +23,7 @@ const ROUND_HOST = ['Santa', 'Pepper', 'Nutmeg'];
 const WORDS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const reducer = withHydrate(rsReducer);
 
-export function fmtClock(s: number) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+import { fmtClock } from '@/lib/useClock';
 
 export default function RollAndSwapHost({ serverUnlocked }: { serverUnlocked: boolean }) {
   const { unlocked, redeem } = useUnlock('roll-and-swap', serverUnlocked);
