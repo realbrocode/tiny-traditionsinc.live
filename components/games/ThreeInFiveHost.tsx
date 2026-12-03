@@ -117,6 +117,7 @@ export default function ThreeInFiveHost({ serverUnlocked }: { serverUnlocked: bo
       end={{
         sticker: 'Five seconds of fame', title: <>Speedy<br />work!</>,
         lede: ranked[0] ? `${ranked[0].name} named the most. Comet is impressed! Merry Christmas.` : `You nailed ${st.tally.ok} of ${st.tally.ok + st.tally.miss}. Comet is impressed! Merry Christmas.`,
+        winners: ranked.filter((r) => r.score > 0).map((r) => r.name),
         extra: ranked.length ? <Podium entries={ranked} /> : undefined,
         cast: ['reindeer', 'star', 'santa', 'snowman', 'elf'],
       }}

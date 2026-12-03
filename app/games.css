@@ -522,3 +522,11 @@ button.bcell:active { transform: scale(0.94); }
   .mc-body { grid-template-columns: 1fr; }
   .five-stage, .lr-stage, .th-setup, .th-hunt { padding: 8vh 16px 4vh; }
 }
+
+/* Most Likely To, solo with family names: tap who got the most fingers. */
+.name-picks { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 1.4vh; }
+.name-pick { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: var(--cream); color: var(--ink); padding: 6px 18px 6px 6px; font: clamp(18px, 1.5vw, 30px) var(--font-display); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15); transition: transform 200ms var(--spring); }
+.name-pick:hover { transform: translateY(-3px); }
+.name-pick:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
+.name-pick .av { width: clamp(36px, 2.6vw, 52px); height: clamp(36px, 2.6vw, 52px); }
+.verdict .linkish { color: var(--tomato-deep); font-size: 0.85em; }

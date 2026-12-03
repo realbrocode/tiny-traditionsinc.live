@@ -90,3 +90,8 @@ export const GAME_BY_SLUG: Record<string, GameMeta> = Object.fromEntries(GAMES.m
 export function isGameSlug(s: string): s is GameSlug {
   return s in GAME_BY_SLUG;
 }
+
+/** Games whose prompts the studio can personalize. */
+export type EditableGame = 'most-likely-to' | 'this-or-that' | 'trivia';
+export const EDITABLE: EditableGame[] = ['most-likely-to', 'this-or-that', 'trivia'];
+export const isEditable = (g: string): g is EditableGame => (EDITABLE as string[]).includes(g);

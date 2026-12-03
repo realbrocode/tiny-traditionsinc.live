@@ -135,7 +135,7 @@ export default function CharadesHost({ serverUnlocked }: { serverUnlocked: boole
       end={{
         sticker: 'Curtain call', title: <>Take a<br />bow!</>,
         lede: ranked[0] ? `${ranked[0].name} wins with ${ranked[0].score} points! Merry Christmas from Juniper and the Tiny Village.` : 'Thanks for playing!',
-        extra: <Podium entries={ranked} />, cast: ['elf', 'snowman', 'santa', 'penguin', 'gingerbread'],
+        extra: <Podium entries={ranked} />, winners: ranked.filter((r) => r.score > 0).map((r) => r.name), cast: ['elf', 'snowman', 'santa', 'penguin', 'gingerbread'],
       }}
     >
       {!solo && <PlayerStrip players={st.players} activeId={acting || st.step === 'pick' ? actor?.id ?? null : null} />}

@@ -6,7 +6,8 @@ import { Countdown } from '../ui/Countdown';
 import { Podium } from '../ui/Podium';
 import { GAME_BY_SLUG, ETSY_SHOP_URL } from '@/lib/games/registry';
 import { MOST_LIKELY_TO } from '@/lib/content';
-import { pollReducer, initPoll, promptIndex, tally, leaders, mltAwards, type PollState, type PollAction, type PPlayer } from '@/lib/games/poll';
+import { pollReducer, initPoll, mltPrompt, tally, leaders, mltAwards, NAME_PREFIX, type PollState, type PollAction, type PPlayer } from '@/lib/games/poll';
+import { studioFor } from '@/lib/studio';
 import { freshSeed } from '@/lib/rng';
 import { usePersistedReducer, withHydrate } from '@/lib/usePersistedReducer';
 import { useUnlock } from '@/lib/useUnlock';
@@ -18,6 +19,7 @@ import type { SvgName } from '@/lib/svg.generated';
 
 const game = GAME_BY_SLUG['most-likely-to'];
 const reducer = withHydrate(pollReducer);
+const NAME_AVS: SvgName[] = ['elf', 'santa', 'snowman', 'penguin', 'gingerbread', 'reindeer', 'star', 'cookie'];
 
 export interface MLTView {
   game: 'most-likely-to'; phase: PollState['phase']; step: PollState['step']; roundId: number;
@@ -31,11 +33,11 @@ export function joinNames(names: string[]): string {
 export default function MostLikelyHost({ serverUnlocked }: { serverUnlocked: boolean }) {
   const { unlocked, redeem } = useUnlock('most-likely-to', serverUnlocked);
   const [st, dispatch] = usePersistedReducer<PollState, PollAction>('tt:game:most-likely-to', reducer,
-    (seed) => initPoll({ kind: 'mlt', count: MOST_LIKELY_TO.length, seed, demoLimit: serverUnlocked ? null : game.demo.limit }), { version: 1 });
+    (seed, mounted) => initPoll({ kind: 'mlt', count: MOST_LIKELY_TO.length, seed, demoLimit: serverUnlocked ? null : game.demo.limit, ...(mounted ? studioFor('most-likely-to') : {}) }), { version: 2 });
   const [phonesOpen, setPhonesOpen] = useState(false);
   const [counting, setCounting] = useState(false);
   const [winnerShown, setWinnerShown] = useState(st.step === 'reveal');
-  const prompt = MOST_LIKELY_TO[promptIndex(st)];
+  const prompt = mltPrompt(st);
   const t = tally(st);
   const top = st.step === 'reveal' ? leaders(t) : [];
   const solo = st.players.length === 0;
@@ -92,7 +94,15 @@ export default function MostLikelyHost({ serverUnlocked }: { serverUnlocked: boo
     return () => window.removeEventListener('keydown', onKey);
   }, [st.phase, main]);
 
-  const awards = mltAwards(st).map((a) => ({ ...st.players.find((p) => p.id === a.id)!, score: a.wins })).filter((e) => e.id);
+  // Phone players, or family names picked in solo play.
+  const who = (id: string): PPlayer | undefined => {
+    if (!id.startsWith(NAME_PREFIX)) return st.players.find((p) => p.id === id);
+    const name = id.slice(NAME_PREFIX.length);
+    const i = st.names.indexOf(name);
+    return i < 0 ? undefined : { id, name, avatar: NAME_AVS[i % NAME_AVS.length] };
+  };
+  const awards = mltAwards(st).flatMap((a) => { const p = who(a.id); return p ? [{ ...p, score: a.wins }] : []; });
+  const picked = solo && st.step === 'reveal' ? top.map(who).filter(Boolean) as PPlayer[] : [];
   const left = st.demoLimit !== null ? Math.max(0, st.demoLimit - st.shown) : null;
   const winners = top.map((id) => st.players.find((p) => p.id === id)).filter(Boolean) as PPlayer[];
   const maxVotes = Math.max(1, ...Object.values(t));
@@ -102,7 +112,7 @@ export default function MostLikelyHost({ serverUnlocked }: { serverUnlocked: boo
     <HostShell
       game={game} phase={st.phase} unlocked={unlocked} onRedeem={redeem}
       onStart={() => dispatch({ type: 'start' })}
-      onRestart={() => { setCounting(false); dispatch({ type: 'restart', seed: freshSeed() }); }}
+      onRestart={() => { setCounting(false); dispatch({ type: 'restart', seed: freshSeed(), ...studioFor('most-likely-to') }); }}
       lede="Nutmeg reads the prompt, everyone points at the guilty party. With phones, votes are secret and the TV reveals the verdict."
       nav={<nav className="seg" aria-label="Game"><button className="pill-btn" onClick={() => dispatch({ type: 'finish' })}>Finish</button></nav>}
       demoNote={left !== null ? `Demo · ${left} prompts left` : null}
@@ -111,6 +121,7 @@ export default function MostLikelyHost({ serverUnlocked }: { serverUnlocked: boo
       end={{
         sticker: 'The verdict is in', title: <>Most likely<br />to party!</>,
         lede: awards[0] ? `${awards[0].name} was voted “most likely” the most times. Merry Christmas, you lovable troublemakers!` : 'Thanks for playing! No hard feelings, okay? Merry Christmas from the Tiny Village.',
+        winners: awards.map((a) => a.name),
         extra: <Podium entries={awards} unit={awards[0]?.score === 1 ? 'win' : 'wins'} />,
         cast: ['gingerbread', 'reindeer', 'santa', 'penguin', 'cookie'],
       }}
@@ -154,12 +165,26 @@ export default function MostLikelyHost({ serverUnlocked }: { serverUnlocked: boo
           </div>
         )}
 
-        {winnerShown && (solo ? (
+        {winnerShown && (solo ? (picked.length ? (
+          <div className="tt-card butter verdict pop" key={picked[0].id}>
+            <span className="tag">The verdict</span>
+            <h3>{picked[0].name} is <em>most</em> likely to… {prompt}!</h3>
+            <p>Explain yourself! <button className="linkish" onClick={() => dispatch({ type: 'pick', name: picked[0].name })}>Wrong person?</button></p>
+          </div>
+        ) : (
           <div className="tt-card butter verdict pop">
             <h3>Who got the most fingers?</h3>
-            <p>They have to explain themselves. No excuses accepted!</p>
+            {st.names.length ? (
+              <div className="name-picks" role="group" aria-label="Pick who got the most fingers">
+                {st.names.map((n, i) => (
+                  <button key={n} className="name-pick" onClick={() => { fanfare(); confetti(90); dispatch({ type: 'pick', name: n }); say(`${n} is most likely to ${prompt}!`, { interrupt: true }); }}>
+                    <span className="av"><Character name={NAME_AVS[i % NAME_AVS.length]} mood="still" /></span>{n}
+                  </button>
+                ))}
+              </div>
+            ) : <p>They have to explain themselves. No excuses accepted!</p>}
           </div>
-        ) : winners.length > 0 && (
+        )) : winners.length > 0 && (
           <div className="tt-card butter verdict pop">
             <span className="tag">The verdict</span>
             <h3>{joinNames(winners.map((w) => w.name))} {winners.length > 1 ? 'are' : 'is'} <em>most</em> likely to… {prompt}!</h3>

@@ -118,6 +118,7 @@ export default function BingoHost({ serverUnlocked }: { serverUnlocked: boolean 
       phonesOpen={phonesOpen} onPhonesOpen={setPhonesOpen}
       end={{
         sticker: 'Game over!', title: <>Bingo<br />champions!</>,
+        winners: st.winners.map((id) => st.players.find((p) => p.id === id)?.name).filter(Boolean) as string[],
         lede: st.winners.length ? `Congratulations ${st.winners.map((id) => st.players.find((p) => p.id === id)?.name).filter(Boolean).join(', ')}! Merry Christmas from the Tiny Village.` : 'Thanks for playing! Merry Christmas from all of us in the Tiny Village.',
         cast: ['penguin', 'star', 'snowman', 'gingerbread', 'elf'],
       }}

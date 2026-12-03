@@ -82,6 +82,7 @@ export default function MinuteHost({ serverUnlocked }: { serverUnlocked: boolean
       end={{
         sticker: 'Final whistle', title: <>Champion<br />of the minute!</>,
         lede: board[0] ? `${board[0].name} wins with ${board[0].total} points! Merry Christmas from Pepper.` : 'What a frantic, festive night. Merry Christmas from Pepper!',
+        winners: board.filter((c) => c.total > 0).map((c) => c.name),
         extra: <Podium entries={board.map((c, i) => ({ id: c.id, name: c.name, avatar: AVS[i % AVS.length], score: c.total }))} />,
         cast: ['penguin', 'candycane', 'cookie', 'santa', 'elf'],
       }}

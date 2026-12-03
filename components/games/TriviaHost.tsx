@@ -6,8 +6,8 @@ import { RingTimer } from '../ui/RingTimer';
 import { Podium } from '../ui/Podium';
 import { TeamBoard } from '../ui/TeamBoard';
 import { GAME_BY_SLUG, ETSY_SHOP_URL } from '@/lib/games/registry';
-import { TRIVIA } from '@/lib/content';
-import { triviaReducer, initTrivia, choicesFor, leaderboard, roundOf, LETTERS, ROUND_SIZE, type TriviaState, type TriviaAction } from '@/lib/games/trivia';
+import { triviaReducer, initTrivia, choicesFor, leaderboard, roundOf, roundsOf, questionAt, totalQuestions, LETTERS, type TriviaState, type TriviaAction } from '@/lib/games/trivia';
+import { studioFor } from '@/lib/studio';
 import { freshSeed } from '@/lib/rng';
 import { usePersistedReducer, withHydrate } from '@/lib/usePersistedReducer';
 import { useUnlock } from '@/lib/useUnlock';
@@ -22,17 +22,22 @@ const reducer = withHydrate(triviaReducer);
 
 export interface TriviaView {
   game: 'trivia'; phase: TriviaState['phase']; step: TriviaState['step']; askId: number;
-  qNo: number; round: number; question: string; choices: string[]; correct: number | null;
+  qNo: number; roundName: string; question: string; choices: string[]; correct: number | null;
   answered: string[]; points: Record<string, number>; scores: Record<string, number>; rank: string[];
 }
 
 export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean }) {
   const { unlocked, redeem } = useUnlock('trivia', serverUnlocked);
-  const [st, dispatch] = usePersistedReducer<TriviaState, TriviaAction>('tt:game:trivia', reducer, (seed) => initTrivia({ seed, demoLimit: serverUnlocked ? null : game.demo.limit }), { version: 1 });
+  const [st, dispatch] = usePersistedReducer<TriviaState, TriviaAction>('tt:game:trivia', reducer, (seed, mounted) => initTrivia({ seed, demoLimit: serverUnlocked ? null : game.demo.limit, ...(mounted ? studioFor('trivia') : {}) }), { version: 2 });
   const [phonesOpen, setPhonesOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const q = TRIVIA[st.q];
-  const { choices, correct } = useMemo(() => choicesFor(st.seed, st.q), [st.seed, st.q]);
+  const q = questionAt(st, st.q);
+  const { choices, correct } = useMemo(() => choicesFor(st.seed, st.q, q), [st.seed, st.q, q]);
+  const rounds = roundsOf(st);
+  const ri = roundOf(st, st.q);
+  const round = rounds[ri];
+  const qInRound = st.q - round.start + 1;
+  const nextRound = rounds[ri + 1];
   const revealed = st.step === 'reveal' || st.step === 'break' || st.step === 'demo';
   const board = leaderboard(st);
 
@@ -41,7 +46,7 @@ export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean
   const room = useHostRoom({
     game: 'trivia',
     view: {
-      game: 'trivia', phase: st.phase, step: st.step, askId: st.askId, qNo: (st.q % ROUND_SIZE) + 1, round: roundOf(st.q),
+      game: 'trivia', phase: st.phase, step: st.step, askId: st.askId, qNo: qInRound, roundName: round.name,
       question: q.q, choices, correct: revealed ? correct : null, answered: Object.keys(st.answers),
       points: revealed ? st.lastPoints : {}, scores: st.scores, rank: board.map((p) => p.id),
     } satisfies TriviaView,
@@ -107,9 +112,9 @@ export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean
 
   const nav = (
     <nav className="seg" aria-label="Rounds">
-      {[0, 1].map((r) => (
-        <button key={r} className={`pill-btn ${roundOf(st.q) === r ? 'on' : ''}`} aria-current={roundOf(st.q) === r ? 'step' : undefined}
-          onClick={() => dispatch({ type: 'round', round: r as 0 | 1, at: Date.now() })}>Round {r + 1}</button>
+      {rounds.map((r, i) => (
+        <button key={r.name} className={`pill-btn ${ri === i ? 'on' : ''}`} aria-current={ri === i ? 'step' : undefined}
+          onClick={() => dispatch({ type: 'round', round: i, at: Date.now() })}>{r.name}</button>
       ))}
       <button className="pill-btn" onClick={() => dispatch({ type: 'finish' })}>Finish</button>
     </nav>
@@ -142,7 +147,7 @@ export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean
     <HostShell
       game={game} phase={st.phase} unlocked={unlocked} onRedeem={redeem}
       onStart={() => dispatch({ type: 'start', at: Date.now() })}
-      onRestart={() => dispatch({ type: 'restart', seed: freshSeed() })}
+      onRestart={() => dispatch({ type: 'restart', seed: freshSeed(), ...studioFor('trivia') })}
       lede="Nutmeg hosts a game show in your living room. Play in teams on one screen, or add phones and race to answer A, B, C or D."
       nav={nav} settings={settings}
       demoNote={left5 !== null ? `Demo · ${left5} questions left` : null}
@@ -151,6 +156,7 @@ export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean
       end={{
         sticker: 'Final scores', title: <>And the winner<br />is…</>,
         lede: endEntries[0] ? `${endEntries[0].name}! Crumbtastic. Merry Christmas from Nutmeg and the Tiny Village.` : 'Thanks for playing! Merry Christmas from the Tiny Village.',
+        winners: endEntries.filter((e) => e.score > 0).map((e) => e.name),
         extra: <Podium entries={endEntries} unit={solo ? 'pts' : ''} />,
         cast: ['gingerbread', 'star', 'santa', 'penguin', 'elf'],
       }}
@@ -161,7 +167,7 @@ export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean
           <div className={`tt-card peek tv-q ${st.step === 'ask' ? 'pop' : ''}`} key={st.askId}>
             <div className="peeker"><Character name="gingerbread" mood={revealed ? 'cheer' : 'hop'} moodKey={`${st.askId}-${revealed}`} /></div>
             <div className="tv-q-head">
-              <span className="tag">Round {roundOf(st.q) + 1} · Question {(st.q % ROUND_SIZE) + 1} of {ROUND_SIZE}</span>
+              <span className="tag">{round.name} · Question {qInRound} of {round.size}</span>
               {st.step === 'ask' && st.timerSec > 0 && <RingTimer left={left} total={st.timerSec} />}
             </div>
             <h2>{q.q}</h2>
@@ -185,7 +191,7 @@ export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean
           ) : (
             <div className="tv-controls">
               {!solo && st.step === 'ask' && <span className="hint">{nAnswered}/{st.players.length} answered</span>}
-              <button className="big-btn" onClick={main}>{st.step === 'ask' ? 'Show answer' : st.q === TRIVIA.length - 1 ? 'Final scores' : 'Next question'}</button>
+              <button className="big-btn" onClick={main}>{st.step === 'ask' ? 'Show answer' : st.q === totalQuestions(st) - 1 ? 'Final scores' : 'Next question'}</button>
             </div>
           )}
         </section>
@@ -197,11 +203,11 @@ export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean
 
       {st.step === 'break' && st.phase === 'play' && (
         <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="half-title">
-          <span className="sticker">Half time!</span>
-          <h1 id="half-title">Round 1<br />done!</h1>
-          <p className="lede">{endEntries[0] ? `${endEntries[0].name} is in the lead. Twenty more questions to go!` : 'Twenty more questions to go!'}</p>
+          <span className="sticker">{round.name} done!</span>
+          <h1 id="half-title">Time for a<br />breather!</h1>
+          <p className="lede">{endEntries[0] ? `${endEntries[0].name} is in the lead. ${nextRound ? `${nextRound.size} more questions to go!` : ''}` : `${nextRound?.size ?? 'More'} questions to go!`}</p>
           <Podium entries={endEntries} unit={solo ? 'pts' : ''} />
-          <button className="big-btn" autoFocus onClick={() => { primeAudio(); bell(CHIME.start); dispatch({ type: 'next', at: Date.now() }); }}>Start Round 2</button>
+          <button className="big-btn" autoFocus onClick={() => { primeAudio(); bell(CHIME.start); dispatch({ type: 'next', at: Date.now() }); }}>Start {nextRound?.name ?? 'the next round'}</button>
         </div>
       )}
     </HostShell>

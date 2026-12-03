@@ -1,5 +1,5 @@
 // Trivia LIVE: multiple-choice game show. Pure logic shared by host and phones.
-import { TRIVIA } from '../content';
+import { TRIVIA, type TriviaQuestion } from '../content';
 import { hashString, mulberry32, shuffle } from '../rng';
 
 export const ROUND_SIZE = 20;
@@ -12,8 +12,10 @@ export interface TAnswer { choice: number; ms: number }
 export interface TriviaState {
   phase: 'intro' | 'play' | 'end';
   seed: number;
-  /** Question index into TRIVIA (0..39). */
+  /** Question index into the deck: the family's own questions first, then ours. */
   q: number;
+  custom: TriviaQuestion[];
+  onlyMine: boolean;
   step: 'ask' | 'reveal' | 'break' | 'demo';
   askId: number;
   askedAt: number;           // ms timestamp the question went up (from the action, so tests are pure)
@@ -32,29 +34,57 @@ export type TriviaAction =
   | { type: 'answer'; playerId: string; choice: number; at: number }
   | { type: 'reveal' }
   | { type: 'next'; at: number }
-  | { type: 'round'; round: 0 | 1; at: number }
+  | { type: 'round'; round: number; at: number }
   | { type: 'timerSec'; sec: number }
   | { type: 'teamScore'; team: number; delta: number }
   | { type: 'teams'; count: number }
   | { type: 'teamName'; team: number; name: string }
   | { type: 'finish' }
-  | { type: 'restart'; seed: number }
+  | { type: 'restart'; seed: number; custom?: TriviaQuestion[]; onlyMine?: boolean }
   | { type: 'unlock' }
   | { type: 'players'; players: TPlayer[] };
 
 const TEAM_NAMES = ['Team Tinsel', 'Team Jingle', 'Team Sprout', 'Team Frost'];
 
-export function initTrivia(opts: { seed: number; demoLimit?: number | null }): TriviaState {
+export function initTrivia(opts: { seed: number; demoLimit?: number | null; custom?: TriviaQuestion[]; onlyMine?: boolean }): TriviaState {
+  const custom = opts.custom ?? [];
   return {
-    phase: 'intro', seed: opts.seed, q: 0, step: 'ask', askId: 0, askedAt: 0, timerSec: 20, asked: 0,
+    phase: 'intro', seed: opts.seed, q: 0, custom, onlyMine: Boolean(opts.onlyMine) && custom.length > 0, step: 'ask', askId: 0, askedAt: 0, timerSec: 20, asked: 0,
     demoLimit: opts.demoLimit ?? null, players: [], answers: {}, scores: {}, lastPoints: {},
     teams: TEAM_NAMES.slice(0, 2).map((name) => ({ name, score: 0 })),
   };
 }
 
+export interface TRound { name: string; start: number; size: number }
+
+/** The deck's rounds: a "Family round" of the host's own questions, then ours in rounds of 20. */
+export function roundsOf(st: Pick<TriviaState, 'custom' | 'onlyMine'>): TRound[] {
+  const c = st.custom.length;
+  const rounds: TRound[] = c ? [{ name: 'Family round', start: 0, size: c }] : [];
+  if (!st.onlyMine) {
+    for (let s = 0, n = 1; s < TRIVIA.length; s += ROUND_SIZE, n++) rounds.push({ name: `Round ${n}`, start: c + s, size: Math.min(ROUND_SIZE, TRIVIA.length - s) });
+  }
+  return rounds;
+}
+
+export function totalQuestions(st: Pick<TriviaState, 'custom' | 'onlyMine'>): number {
+  return st.custom.length + (st.onlyMine ? 0 : TRIVIA.length);
+}
+
+export function questionAt(st: Pick<TriviaState, 'custom'>, q: number): TriviaQuestion {
+  return q < st.custom.length ? st.custom[q] : TRIVIA[q - st.custom.length];
+}
+
+/** Which round a question is in (index into roundsOf). */
+export function roundOf(st: Pick<TriviaState, 'custom' | 'onlyMine'>, q: number): number {
+  const rounds = roundsOf(st);
+  let r = 0;
+  rounds.forEach((x, i) => { if (q >= x.start) r = i; });
+  return r;
+}
+
 /** The four choices for a question, shuffled per game so the answer isn't always in the same place. */
-export function choicesFor(seed: number, q: number): { choices: string[]; correct: number } {
-  const t = TRIVIA[q];
+export function choicesFor(seed: number, q: number, t: TriviaQuestion): { choices: string[]; correct: number } {
   const all = shuffle([t.a, ...t.wrong], mulberry32(hashString(`trivia/${seed}/${q}`)));
   return { choices: all, correct: all.indexOf(t.a) };
 }
@@ -64,8 +94,6 @@ export function pointsFor(ms: number, timerSec: number): number {
   const limit = (timerSec || 20) * 1000;
   return Math.round(1000 - 500 * Math.min(1, Math.max(0, ms) / limit));
 }
-
-export function roundOf(q: number): 0 | 1 { return q < ROUND_SIZE ? 0 : 1; }
 
 function ask(st: TriviaState, q: number, at: number): TriviaState {
   if (st.demoLimit !== null && st.asked >= st.demoLimit) return { ...st, step: 'demo' };
@@ -86,7 +114,7 @@ export function triviaReducer(st: TriviaState, a: TriviaAction): TriviaState {
 
     case 'reveal': {
       if (st.step !== 'ask') return st;
-      const { correct } = choicesFor(st.seed, st.q);
+      const { correct } = choicesFor(st.seed, st.q, questionAt(st, st.q));
       const lastPoints: Record<string, number> = {};
       const scores = { ...st.scores };
       for (const [id, ans] of Object.entries(st.answers)) {
@@ -101,14 +129,16 @@ export function triviaReducer(st: TriviaState, a: TriviaAction): TriviaState {
       if (st.step === 'ask') return st;
       if (st.step === 'demo') return st;
       const nq = st.q + 1;
-      if (nq >= TRIVIA.length) return { ...st, phase: 'end' };
-      // Half-time leaderboard between the two rounds.
-      if (nq === ROUND_SIZE && st.step === 'reveal') return { ...st, step: 'break' };
+      if (nq >= totalQuestions(st)) return { ...st, phase: 'end' };
+      // Leaderboard between rounds.
+      if (st.step === 'reveal' && roundsOf(st).some((r) => r.start === nq)) return { ...st, step: 'break' };
       return ask(st, nq, a.at);
     }
 
-    case 'round':
-      return ask(st, a.round * ROUND_SIZE, a.at);
+    case 'round': {
+      const round = roundsOf(st)[a.round];
+      return round ? ask(st, round.start, a.at) : st;
+    }
 
     case 'timerSec':
       return { ...st, timerSec: [0, 10, 20, 30].includes(a.sec) ? a.sec : st.timerSec };
@@ -134,7 +164,7 @@ export function triviaReducer(st: TriviaState, a: TriviaAction): TriviaState {
 
     case 'restart':
       return {
-        ...initTrivia({ seed: a.seed, demoLimit: st.demoLimit }), timerSec: st.timerSec, players: st.players,
+        ...initTrivia({ seed: a.seed, demoLimit: st.demoLimit, custom: a.custom ?? st.custom, onlyMine: a.onlyMine ?? st.onlyMine }), timerSec: st.timerSec, players: st.players,
         asked: st.asked, teams: st.teams.map((t) => ({ ...t, score: 0 })),
       };
 

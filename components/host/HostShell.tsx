@@ -10,6 +10,7 @@ import { ETSY_SHOP_URL, type GameMeta } from '@/lib/games/registry';
 import { CAST } from '@/lib/cast';
 import type { SvgName } from '@/lib/svg.generated';
 import { UnlockForm } from './UnlockForm';
+import { AWARDS, setAwardHints } from '@/lib/studio';
 
 export interface ShellProps {
   game: GameMeta;
@@ -26,7 +27,8 @@ export interface ShellProps {
   introExtra?: ReactNode;
   /** Replaces the default intro lede. */
   lede?: string;
-  end?: { sticker: string; title: ReactNode; lede: string; extra?: ReactNode; cast?: SvgName[] };
+  /** `winners`: names, best first. They pre-fill the certificate maker. */
+  end?: { sticker: string; title: ReactNode; lede: string; extra?: ReactNode; cast?: SvgName[]; winners?: string[] };
   /** "Add phones" panel content. Omit to hide the button. */
   phones?: ReactNode;
   phonesOpen?: boolean;
@@ -128,6 +130,10 @@ export function HostShell(p: ShellProps) {
           {p.end.extra}
           <div className="row-gap">
             <button className="big-btn" onClick={p.onRestart} autoFocus>Play again</button>
+            <a className="big-btn butter sm" href={`/create/${p.game.slug}#certificates`}
+              onClick={() => setAwardHints(p.game.slug, (p.end?.winners ?? []).slice(0, AWARDS[p.game.slug].length).map((name, i) => ({ name, award: AWARDS[p.game.slug][i] })))}>
+              Make certificates
+            </a>
             <a className="big-btn cream sm" href="/">More games</a>
           </div>
           <div className="cast-row">

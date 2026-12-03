@@ -5,7 +5,8 @@ import { Character } from '../cast/Character';
 import { Countdown } from '../ui/Countdown';
 import { GAME_BY_SLUG, ETSY_SHOP_URL } from '@/lib/games/registry';
 import { THIS_OR_THAT } from '@/lib/content';
-import { pollReducer, initPoll, promptIndex, tally, minority, type PollState, type PollAction } from '@/lib/games/poll';
+import { pollReducer, initPoll, totPair, tally, minority, type PollState, type PollAction } from '@/lib/games/poll';
+import { studioFor } from '@/lib/studio';
 import { freshSeed } from '@/lib/rng';
 import { usePersistedReducer, withHydrate } from '@/lib/usePersistedReducer';
 import { useUnlock } from '@/lib/useUnlock';
@@ -27,10 +28,10 @@ export interface ToTView {
 export default function ThisOrThatHost({ serverUnlocked }: { serverUnlocked: boolean }) {
   const { unlocked, redeem } = useUnlock('this-or-that', serverUnlocked);
   const [st, dispatch] = usePersistedReducer<PollState, PollAction>('tt:game:this-or-that', reducer,
-    (seed) => initPoll({ kind: 'tot', count: THIS_OR_THAT.length, seed, demoLimit: serverUnlocked ? null : game.demo.limit }), { version: 1 });
+    (seed, mounted) => initPoll({ kind: 'tot', count: THIS_OR_THAT.length, seed, demoLimit: serverUnlocked ? null : game.demo.limit, ...(mounted ? studioFor('this-or-that') : {}) }), { version: 2 });
   const [phonesOpen, setPhonesOpen] = useState(false);
   const [counting, setCounting] = useState(false);
-  const pair = THIS_OR_THAT[promptIndex(st)];
+  const pair = totPair(st);
   const raw = tally(st);
   const t = { this: raw.this ?? 0, that: raw.that ?? 0 };
   const total = t.this + t.that;
@@ -92,7 +93,7 @@ export default function ThisOrThatHost({ serverUnlocked }: { serverUnlocked: boo
     <HostShell
       game={game} phase={st.phase} unlocked={unlocked} onRedeem={redeem}
       onStart={() => dispatch({ type: 'start' })}
-      onRestart={() => { setCounting(false); dispatch({ type: 'restart', seed: freshSeed() }); }}
+      onRestart={() => { setCounting(false); dispatch({ type: 'restart', seed: freshSeed(), ...studioFor('this-or-that') }); }}
       lede="Two choices, one living room. Pick a side by standing left or right, or vote on your phone and watch the tug of war."
       nav={<nav className="seg" aria-label="Game"><button className="pill-btn" onClick={() => dispatch({ type: 'finish' })}>Finish</button></nav>}
       demoNote={left !== null ? `Demo · ${left} rounds left` : null}

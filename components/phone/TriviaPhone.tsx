@@ -40,7 +40,7 @@ export default function TriviaPhone({ view, me, send }: PhoneProps<TriviaView>) 
   const right = revealed && mine === view.correct;
   return (
     <div className="tvp">
-      <div className="rsp-round">Round {view.round + 1} · Question {view.qNo}</div>
+      <div className="rsp-round">{view.roundName} · Question {view.qNo}</div>
       <p className="tvp-q">{view.question}</p>
       <div className="tvp-grid" role="group" aria-label="Your answer">
         {view.choices.map((c, i) => (
