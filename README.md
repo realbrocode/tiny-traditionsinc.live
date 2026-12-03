@@ -109,5 +109,6 @@ Lighthouse on a production build (`next build && next start`), every host page p
 ## Notes for the shop owner
 
 - **Trivia wrong answers.** `content/trivia.json` came with questions and right answers only. The three wrong answers for each question in `content/trivia-choices.json` were written for this build and are worth a read before Christmas.
+- **Bingo words.** The reference printable shows a "Santa Hat" square, which isn't in `content/bingo.json`. The game uses the JSON list, so add it there (and run `npm run gen:seed`) if it should be in.
 - **Printable cards** in the studio print through the browser's own print-to-PDF (US Letter or A4), rather than a server-rendered PDF. It needs no server work, works offline and matches the on-screen fonts exactly.
 - **Netlify site name.** See "Deploying to Netlify" above: confirm `tinytraditions` is available before printing new QR codes.
