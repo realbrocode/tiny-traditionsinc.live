@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Logo } from '../ui/Logo';
 import { Icon } from '../ui/Icon';
 import { Character } from '../cast/Character';
@@ -11,6 +11,7 @@ import { CAST } from '@/lib/cast';
 import type { SvgName } from '@/lib/svg.generated';
 import { UnlockForm } from './UnlockForm';
 import { AWARDS, setAwardHints } from '@/lib/studio';
+import { sendPlay } from '@/lib/analytics';
 
 export interface ShellProps {
   game: GameMeta;
@@ -34,6 +35,8 @@ export interface ShellProps {
   phonesOpen?: boolean;
   onPhonesOpen?: (open: boolean) => void;
   demoNote?: string | null;
+  /** Phone players in the room right now (for anonymous play counts). */
+  players?: number;
   children: ReactNode;
 }
 
@@ -66,6 +69,21 @@ export function HostShell(p: ShellProps) {
     bell(CHIME.start);
     p.onStart();
   }
+
+  // Anonymous analytics: one record per game, sent at the end or when the tab goes away.
+  const session = useRef<{ startedAt: number; players: number } | null>(null);
+  useEffect(() => {
+    if (p.phase === 'play' && !session.current) session.current = { startedAt: Date.now(), players: 0 };
+    if (session.current) session.current.players = Math.max(session.current.players, p.players ?? 0);
+    const flush = () => {
+      if (!session.current) return;
+      sendPlay({ game: p.game.slug, players: session.current.players, unlocked: p.unlocked, startedAt: session.current.startedAt });
+      session.current = null;
+    };
+    if (p.phase === 'end') flush();
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, [p.phase, p.players, p.unlocked, p.game.slug]);
 
   const host = CAST[p.game.host];
 

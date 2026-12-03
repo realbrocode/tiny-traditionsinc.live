@@ -205,7 +205,7 @@ export default function RollAndSwapHost({ serverUnlocked }: { serverUnlocked: bo
       lede="Put the gifts in the middle and sit in a circle. Pass one phone or laptop around, or add phones so everyone has a controller. Every roll tells you what happens next."
       demoNote={left !== null ? `Demo · ${left} rolls left` : null}
       phones={<PhonesPanel room={room} onClose={() => setPhonesOpen(false)} hint="Everyone joins, then takes turns rolling from their own phone." />}
-      phonesOpen={phonesOpen}
+      phonesOpen={phonesOpen} players={st.players.length}
       onPhonesOpen={setPhonesOpen}
       end={{
         sticker: 'That’s a wrap!',

@@ -117,7 +117,7 @@ export default function MostLikelyHost({ serverUnlocked }: { serverUnlocked: boo
       nav={<nav className="seg" aria-label="Game"><button className="pill-btn" onClick={() => dispatch({ type: 'finish' })}>Finish</button></nav>}
       demoNote={left !== null ? `Demo · ${left} prompts left` : null}
       phones={<PhonesPanel room={room} onClose={() => setPhonesOpen(false)} hint="Vote in secret on your phone. You can vote for yourself!" />}
-      phonesOpen={phonesOpen} onPhonesOpen={setPhonesOpen}
+      phonesOpen={phonesOpen} players={st.players.length} onPhonesOpen={setPhonesOpen}
       end={{
         sticker: 'The verdict is in', title: <>Most likely<br />to party!</>,
         lede: awards[0] ? `${awards[0].name} was voted “most likely” the most times. Merry Christmas, you lovable troublemakers!` : 'Thanks for playing! No hard feelings, okay? Merry Christmas from the Tiny Village.',

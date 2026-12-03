@@ -131,7 +131,7 @@ export default function CharadesHost({ serverUnlocked }: { serverUnlocked: boole
       settings={settings}
       demoNote={demoLeft !== null ? `Demo · ${demoLeft} prompts left` : null}
       phones={<PhonesPanel room={room} onClose={() => setPhonesOpen(false)} hint="Players take turns acting. The actor’s phone shows the secret prompt." />}
-      phonesOpen={phonesOpen} onPhonesOpen={setPhonesOpen}
+      phonesOpen={phonesOpen} players={st.players.length} onPhonesOpen={setPhonesOpen}
       end={{
         sticker: 'Curtain call', title: <>Take a<br />bow!</>,
         lede: ranked[0] ? `${ranked[0].name} wins with ${ranked[0].score} points! Merry Christmas from Juniper and the Tiny Village.` : 'Thanks for playing!',

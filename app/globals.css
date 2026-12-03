@@ -5,6 +5,7 @@
 :root {
   --tomato: #ff4f2e;
   --tomato-deep: #b8301a;
+  --tomato-ink: #cf3518; /* tomato for small text on cream (4.8:1) */
   --tomato-soft: #ff6b4f;
   --ink: #17120f;
   --ink-soft: #4a3f3a;
@@ -125,7 +126,8 @@ img, svg { display: block; }
 .big-btn.pine:active { box-shadow: 0 2px 0 var(--pine-deep); }
 .big-btn.cream { background: var(--cream); color: var(--ink); box-shadow: 0 8px 0 #d9c9b8, 0 18px 30px rgba(0, 0, 0, 0.3); }
 .big-btn.cream:active { box-shadow: 0 2px 0 #d9c9b8; }
-.big-btn.sm { font-size: clamp(18px, 1.6vw, 30px); padding: 0.5em 1.2em; box-shadow: 0 6px 0 var(--tomato-deep); }
+/* 24px+ keeps white-on-tomato at the WCAG large-text size (3:1). */
+.big-btn.sm { font-size: clamp(24px, 1.7vw, 30px); padding: 0.45em 1.05em; box-shadow: 0 6px 0 var(--tomato-deep); }
 .big-btn.sm.butter { box-shadow: 0 6px 0 var(--butter-deep); }
 .big-btn.sm.pine { box-shadow: 0 6px 0 var(--pine-deep); }
 .big-btn.sm.cream { box-shadow: 0 6px 0 #d9c9b8; }
@@ -167,6 +169,7 @@ img, svg { display: block; }
 .tag {
   display: inline-block; font: 700 var(--fs-host-small) var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--tomato);
 }
+.tt-card .tag, .sheet .tag, .studio-card .tag { color: var(--tomato-ink); }
 .sticker {
   display: inline-block; background: var(--butter); color: var(--ink); font: 700 clamp(14px, 1.3vw, 26px) var(--font-ui);
   padding: 0.4em 1.1em; border-radius: 999px; transform: rotate(-2deg);

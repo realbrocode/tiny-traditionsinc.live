@@ -113,7 +113,7 @@ export default function ThreeInFiveHost({ serverUnlocked }: { serverUnlocked: bo
       settings={settings}
       demoNote={demoLeft !== null ? `Demo · ${demoLeft} prompts left` : null}
       phones={<PhonesPanel room={room} onClose={() => setPhonesOpen(false)} hint="Players take turns on the spot. Everyone else judges on their phone." />}
-      phonesOpen={phonesOpen} onPhonesOpen={setPhonesOpen}
+      phonesOpen={phonesOpen} players={st.players.length} onPhonesOpen={setPhonesOpen}
       end={{
         sticker: 'Five seconds of fame', title: <>Speedy<br />work!</>,
         lede: ranked[0] ? `${ranked[0].name} named the most. Comet is impressed! Merry Christmas.` : `You nailed ${st.tally.ok} of ${st.tally.ok + st.tally.miss}. Comet is impressed! Merry Christmas.`,

@@ -98,7 +98,7 @@ export default function ThisOrThatHost({ serverUnlocked }: { serverUnlocked: boo
       nav={<nav className="seg" aria-label="Game"><button className="pill-btn" onClick={() => dispatch({ type: 'finish' })}>Finish</button></nav>}
       demoNote={left !== null ? `Demo · ${left} rounds left` : null}
       phones={<PhonesPanel room={room} onClose={() => setPhonesOpen(false)} hint="Tap THIS or THAT on your phone. You can change your mind until the reveal." />}
-      phonesOpen={phonesOpen} onPhonesOpen={setPhonesOpen}
+      phonesOpen={phonesOpen} players={st.players.length} onPhonesOpen={setPhonesOpen}
       end={{
         sticker: 'That’s that!', title: <>Great<br />debates!</>,
         lede: 'Families have split over less. Merry Christmas from Pepper and the Tiny Village!',

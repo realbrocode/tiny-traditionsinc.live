@@ -152,7 +152,7 @@ export default function TriviaHost({ serverUnlocked }: { serverUnlocked: boolean
       nav={nav} settings={settings}
       demoNote={left5 !== null ? `Demo · ${left5} questions left` : null}
       phones={<PhonesPanel room={room} onClose={() => setPhonesOpen(false)} hint="Answer on your phone. Fast and right scores the most!" />}
-      phonesOpen={phonesOpen} onPhonesOpen={setPhonesOpen}
+      phonesOpen={phonesOpen} players={st.players.length} onPhonesOpen={setPhonesOpen}
       end={{
         sticker: 'Final scores', title: <>And the winner<br />is…</>,
         lede: endEntries[0] ? `${endEntries[0].name}! Crumbtastic. Merry Christmas from Nutmeg and the Tiny Village.` : 'Thanks for playing! Merry Christmas from the Tiny Village.',

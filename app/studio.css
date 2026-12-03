@@ -32,7 +32,7 @@
 .field input:disabled { background: rgba(23, 18, 15, 0.04); }
 .field-row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
 .field-row > input, .field-row > .field { flex: 1 1 220px; }
-.field-row .big-btn.sm { font-size: 19px; padding: 0.55em 1.1em; flex: none; }
+.field-row .big-btn.sm { font-size: 24px; padding: 0.42em 1em; flex: none; }
 .field-row.end { justify-content: flex-end; align-items: center; }
 .field-row.pair .or { font: 22px var(--font-display); color: var(--tomato); padding-bottom: 12px; }
 .field-error { font: 600 15px / 1.4 var(--font-ui); color: var(--tomato-deep); margin: 0; }

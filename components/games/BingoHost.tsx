@@ -115,7 +115,7 @@ export default function BingoHost({ serverUnlocked }: { serverUnlocked: boolean 
       settings={settings}
       demoNote={left !== null ? `Demo · ${left} calls left` : null}
       phones={<PhonesPanel room={room} onClose={() => setPhonesOpen(false)} hint="Each phone gets its own card. Tap pictures to daub, then hit BINGO!" />}
-      phonesOpen={phonesOpen} onPhonesOpen={setPhonesOpen}
+      phonesOpen={phonesOpen} players={st.players.length} onPhonesOpen={setPhonesOpen}
       end={{
         sticker: 'Game over!', title: <>Bingo<br />champions!</>,
         winners: st.winners.map((id) => st.players.find((p) => p.id === id)?.name).filter(Boolean) as string[],
