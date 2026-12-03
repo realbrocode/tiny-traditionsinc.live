@@ -82,9 +82,11 @@ When Supabase is configured the `unlock_codes` table wins, so a code can be adde
 
 ## Deploying to Netlify
 
-`netlify.toml` builds with `npm run build` on Node 22. Netlify applies its Next.js adapter automatically, and schedules the room cleanup hourly.
+`netlify.toml` builds with `npm run build` on Node 22, declares the Next.js runtime (`@netlify/plugin-nextjs`, which uploaded and CLI builds don't add on their own), and schedules the room cleanup hourly.
 
-The PDFs link to `https://tinytraditions.netlify.app/r/<CODE>`, so the site should be named **`tinytraditions`**. If that name is taken, the QR codes in the PDFs need regenerating with the real domain. `/r/<CODE>` works on any custom domain added later too.
+**Live site:** https://tinytraditions-7ytw.netlify.app (Netlify team "Bro Code"). Production is public; deploy previews need a Netlify team login. `NEXT_PUBLIC_SITE_URL` and `UNLOCK_SECRET` are set there; the Supabase variables are not yet, so phones can't join from other devices until they are.
+
+The handoff planned for the PDFs to link to `https://tinytraditions.netlify.app/r/<CODE>`, but that Netlify name belongs to someone else, so the site is `tinytraditions-7ytw`. The QR codes need to point at the real address (or at a custom domain: `/r/<CODE>` works on any domain added later).
 
 ## How it fits together
 
@@ -111,4 +113,4 @@ Lighthouse on a production build (`next build && next start`), every host page p
 - **Trivia wrong answers.** `content/trivia.json` came with questions and right answers only. The three wrong answers for each question in `content/trivia-choices.json` were written for this build and are worth a read before Christmas.
 - **Bingo words.** The reference printable shows a "Santa Hat" square, which isn't in `content/bingo.json`. The game uses the JSON list, so add it there (and run `npm run gen:seed`) if it should be in.
 - **Printable cards** in the studio print through the browser's own print-to-PDF (US Letter or A4), rather than a server-rendered PDF. It needs no server work, works offline and matches the on-screen fonts exactly.
-- **Netlify site name.** See "Deploying to Netlify" above: confirm `tinytraditions` is available before printing new QR codes.
+- **QR codes.** `tinytraditions.netlify.app` was taken, so the site is `tinytraditions-7ytw.netlify.app`. Point the PDFs' QR codes there, or at a custom domain, before printing.
