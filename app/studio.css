@@ -1,0 +1,140 @@
+/* The "make it yours" studio and its printable cards. */
+
+.studio { position: relative; z-index: 2; min-height: 100dvh; display: flex; flex-direction: column; }
+.studio-header { position: sticky; top: 0; z-index: 5; }
+.studio-nav { display: flex; gap: 8px; }
+.studio-nav .pill-btn { text-decoration: none; }
+.studio-main { width: min(100% - 32px, 1040px); margin: 0 auto; padding: 2vh 0 10vh; display: grid; gap: 28px; }
+
+.studio-title { text-align: center; display: grid; justify-items: center; gap: 12px; padding: 2vh 0 1vh; }
+.studio-title h1 { font: clamp(40px, 5.4vw, 92px) / 0.95 var(--font-display); text-shadow: 0 0.07em 0 var(--tomato); }
+.studio-title .lede { font: 500 clamp(17px, 1.4vw, 24px) / 1.45 var(--font-ui); max-width: 44ch; opacity: 0.95; }
+
+.studio-card { transform: none; display: grid; gap: 14px; padding: clamp(20px, 3vw, 40px); scroll-margin-top: 96px; }
+.studio-card h2 { font: clamp(28px, 2.6vw, 44px) / 1 var(--font-display); }
+.studio-hint { font: 500 16px / 1.45 var(--font-ui); color: var(--ink-soft); margin: 0; }
+.studio-hint b { color: var(--ink); }
+.studio-empty { font: 500 16px / 1.45 var(--font-ui); color: var(--ink-soft); background: rgba(23, 18, 15, 0.04); border: 2px dashed rgba(23, 18, 15, 0.12); border-radius: 16px; padding: 14px 16px; margin: 0; }
+.studio-ok { font: 600 16px / 1.4 var(--font-ui); color: var(--pine); margin: 0; }
+.studio-cta { display: flex; gap: 14px; flex-wrap: wrap; padding-top: 6px; }
+.studio-cta a { text-decoration: none; }
+
+/* Fields: labels always visible, placeholders are just examples. */
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label, .field .label { font: 600 16px var(--font-ui); color: var(--ink); }
+.field label small { font-weight: 500; color: var(--ink-soft); margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.field input, .field select {
+  width: 100%; min-width: 0; border: 2px solid rgba(23, 18, 15, 0.14); border-radius: 14px; background: #fff; color: var(--ink);
+  font: 500 18px var(--font-ui); padding: 11px 14px; transition: border-color 150ms;
+}
+.field input:focus-visible, .field select:focus-visible { outline: 3px solid var(--butter); outline-offset: 1px; border-color: var(--ink); }
+.field input::placeholder { color: #a79b93; }
+.field input:disabled { background: rgba(23, 18, 15, 0.04); }
+.field-row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+.field-row > input, .field-row > .field { flex: 1 1 220px; }
+.field-row .big-btn.sm { font-size: 24px; padding: 0.42em 1em; flex: none; }
+.field-row.end { justify-content: flex-end; align-items: center; }
+.field-row.pair .or { font: 22px var(--font-display); color: var(--tomato); padding-bottom: 12px; }
+.field-error { font: 600 15px / 1.4 var(--font-ui); color: var(--tomato-deep); margin: 0; }
+.field-row.end .field-error { flex: 1; }
+
+/* Family */
+.family { display: grid; gap: 16px; }
+.name-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.name-chips li { display: inline-flex; align-items: center; gap: 6px; background: var(--butter); border-radius: 999px; padding: 6px 6px 6px 14px; font: 600 17px var(--font-ui); }
+.name-chips button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(23, 18, 15, 0.1); color: var(--ink); display: grid; place-items: center; }
+.name-chips button:hover { background: rgba(23, 18, 15, 0.2); }
+
+/* Prompts */
+.prompts { display: grid; gap: 16px; }
+.prompt-form { display: grid; gap: 12px; background: var(--blush); border-radius: 20px; padding: 16px; }
+.trivia-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.trivia-answers .field.right input { border-color: var(--pine-soft); }
+.prompt-list { list-style: none; display: grid; gap: 8px; }
+.prompt-list li { display: flex; align-items: center; gap: 12px; background: #fff; border: 2px solid rgba(23, 18, 15, 0.08); border-radius: 16px; padding: 10px 10px 10px 12px; }
+.prompt-list .n { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--tomato); color: #fff; display: grid; place-items: center; font: 17px var(--font-display); }
+.prompt-list .txt { flex: 1; min-width: 0; font: 500 17px / 1.35 var(--font-ui); overflow-wrap: anywhere; }
+.prompt-list .txt small { display: block; color: var(--ink-soft); font-size: 14px; }
+.icon-mini { flex: none; width: 36px; height: 36px; border-radius: 10px; border: 0; background: rgba(23, 18, 15, 0.06); color: var(--ink); display: grid; place-items: center; }
+.icon-mini:hover { background: rgba(23, 18, 15, 0.14); }
+
+/* Certificates */
+.cert-maker { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 1.5fr); gap: 24px; align-items: start; }
+.cert-form { display: grid; gap: 14px; }
+.cert-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.cert-actions .linkish { color: var(--tomato-deep); }
+.cert-preview { margin: 0; }
+.cert-preview canvas { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 10px 0 rgba(0, 0, 0, 0.12); background: var(--night-1); display: block; }
+.hint-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint-chip { border: 2px solid rgba(23, 18, 15, 0.12); background: #fff; border-radius: 999px; padding: 6px 14px; font: 500 15px var(--font-ui); color: var(--ink); }
+.hint-chip.on { border-color: var(--tomato); background: var(--blush); }
+
+.account { display: grid; gap: 12px; }
+
+/* Hub */
+.studio-games ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.studio-game { display: grid; gap: 4px; height: 100%; text-decoration: none; color: var(--ink); background: var(--cream); border-radius: 22px; padding: 14px 16px 16px; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18); transition: transform 300ms var(--spring); }
+.studio-game:hover { transform: translateY(-4px) rotate(-1deg); }
+.studio-game:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
+.studio-game .art { display: flex; height: 76px; margin-bottom: 4px; border-radius: 14px; align-items: center; justify-content: center; gap: 4px; }
+.studio-game .art .char { width: 64px; height: 64px; }
+.studio-game.accent-tomato .art { background: var(--blush); }
+.studio-game.accent-butter .art { background: #fff0c2; }
+.studio-game.accent-pine .art { background: #d9eee3; }
+.studio-game.accent-mint .art { background: #e3f3ea; }
+.studio-game b { font: 24px var(--font-display); }
+.studio-game small { font: 500 14px var(--font-ui); color: var(--ink-soft); }
+
+@media (max-width: 760px) {
+  .cert-maker { grid-template-columns: 1fr; }
+  .cert-preview { order: -1; }
+  .trivia-answers { grid-template-columns: 1fr; }
+  .field-row.pair .or { padding: 0; }
+}
+
+/* ---------- Printable cards ---------- */
+.print-root { --pw: 8.5in; --ph: 11in; min-height: 100dvh; background: #5a6176; padding: 90px 0 40px; color: var(--ink); }
+.print-root.paper-a4 { --pw: 210mm; --ph: 297mm; }
+.print-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 14px 16px; background: var(--night-1); color: #fff; }
+.print-bar a { text-decoration: none; }
+.print-empty { transform: none; width: min(100% - 32px, 560px); margin: 8vh auto; display: grid; gap: 12px; justify-items: start; }
+.print-empty h1 { font: 40px var(--font-display); }
+.print-empty a { text-decoration: none; }
+
+.paper {
+  width: var(--pw); height: var(--ph); margin: 0 auto 24px; background: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  padding: 0.45in; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); gap: 0.2in;
+  break-after: page; overflow: hidden;
+}
+.paper:last-of-type { break-after: auto;
+}
+.pcard {
+  position: relative; border-radius: 0.18in; background: var(--cream); border: 0.03in dashed var(--tomato); padding: 0.16in 0.2in 0.12in;
+  display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; break-inside: avoid;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.pcard header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pc-tag { font: 700 8.5pt var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--tomato); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-no { font: 11pt var(--font-display); background: var(--butter); border-radius: 999px; min-width: 0.3in; text-align: center; padding: 0 6px; }
+.pc-art { position: absolute; right: 0.1in; bottom: 0.18in; width: 0.75in; height: 0.75in; opacity: 0.95; }
+.pc-art .char { width: 100%; height: 100%; }
+.pc-main { align-self: center; font: 17pt / 1.1 var(--font-display); padding-right: 0.7in; overflow-wrap: anywhere; }
+.pc-main small { display: block; font: 600 9.5pt var(--font-ui); color: var(--ink-soft); margin-bottom: 4px; }
+.pc-main.tot { display: grid; gap: 2px; }
+.pc-main.tot small { margin: 0; color: var(--tomato); font: 12pt var(--font-display); }
+.pc-trivia { display: grid; align-content: start; gap: 4px; padding-right: 0.7in; padding-top: 4px; }
+.pc-q { font: 12.5pt / 1.15 var(--font-display); }
+.pc-trivia ol { list-style: none; display: grid; gap: 1px; font: 500 9.5pt / 1.25 var(--font-ui); }
+.pc-trivia li b { display: inline-block; width: 1.4em; color: var(--tomato); }
+.pc-answer { font: 600 7.5pt var(--font-ui); color: var(--ink-soft); transform: rotate(180deg); justify-self: start; margin-top: 2px; }
+.pcard footer { font: 600 7pt var(--font-ui); color: var(--ink-soft); opacity: 0.8; }
+
+@media screen and (max-width: 900px) {
+  .paper { zoom: 0.45; }
+}
+@media print {
+  html, body { background: #fff !important; }
+  .no-print, .scene, .snow-canvas, .grain { display: none !important; }
+  .print-root { padding: 0; background: #fff; }
+  .paper { margin: 0; box-shadow: none; }
+}

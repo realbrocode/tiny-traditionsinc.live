@@ -1,0 +1,77 @@
+{
+ "rounds": [
+  {
+   "tag": "Round 1",
+   "name": "The Grab",
+   "how": "Everyone takes turns rolling until the pile in the middle is empty.",
+   "rules": [
+    "Take a gift from the pile.",
+    "Take a gift from the pile.",
+    "Unlucky. Pass the die on.",
+    "Take a gift and hand it to the player on your right.",
+    "Take a gift from the pile.",
+    "Take a gift, then roll again."
+   ]
+  },
+  {
+   "tag": "Round 2",
+   "name": "The Shuffle",
+   "how": "Set a 3-minute timer. Roll fast and keep the die moving.",
+   "rules": [
+    "Swap one gift with anyone.",
+    "Pass one of your gifts left.",
+    "Pass one of your gifts right.",
+    "Steal one gift from anyone.",
+    "Everyone passes every gift left.",
+    "Draw a wild card."
+   ]
+  },
+  {
+   "tag": "Round 3",
+   "name": "The Final Roll",
+   "how": "One last roll each. After this, gifts are yours to keep.",
+   "rules": [
+    "Keep what you have.",
+    "Swap with the player across from you.",
+    "Trade one gift with anyone you like.",
+    "Steal one gift. No mercy.",
+    "Give one gift to the youngest player.",
+    "Lucky! Your gifts are locked. Nobody can take them."
+   ]
+  }
+ ],
+ "wild_cards": [
+  {
+   "title": "Freeze",
+   "text": "Nobody can take a gift from you until the timer ends."
+  },
+  {
+   "title": "Reverse",
+   "text": "From now on, every left is right and every right is left."
+  },
+  {
+   "title": "Reindeer test",
+   "text": "Name 3 of Santa’s reindeer in 5 seconds. Fail? Pass a gift left."
+  },
+  {
+   "title": "Sing for it",
+   "text": "Sing one line of any carol, then steal a gift."
+  },
+  {
+   "title": "Seat swap",
+   "text": "Swap seats with anyone. Your gifts stay behind."
+  },
+  {
+   "title": "Host’s choice",
+   "text": "The host picks someone. You two swap one gift."
+  },
+  {
+   "title": "Hold it high",
+   "text": "Hold a gift over your head until your next turn. Drop it? It goes right."
+  },
+  {
+   "title": "Share the luck",
+   "text": "Everyone with two or more gifts passes one right."
+  }
+ ]
+}
