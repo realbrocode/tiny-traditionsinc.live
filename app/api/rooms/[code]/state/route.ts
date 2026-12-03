@@ -19,8 +19,10 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ code
   const secret = req.headers.get('x-host-secret') ?? '';
   const text = await req.text();
   if (text.length > MAX_BYTES) return NextResponse.json({ error: 'State too large' }, { status: 413 });
-  let state: unknown;
+  let state: { sync?: unknown } & Record<string, unknown>;
   try { state = JSON.parse(text); } catch { return NextResponse.json({ error: 'Bad JSON' }, { status: 400 }); }
-  const ok = code && secret ? await putState(code, secret, state) : false;
+  if (!state || typeof state !== 'object') return NextResponse.json({ error: 'Bad JSON' }, { status: 400 });
+  const { sync = null, ...rest } = state;
+  const ok = code && secret ? await putState(code, secret, rest, sync) : false;
   return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'Not allowed' }, { status: 403 });
 }

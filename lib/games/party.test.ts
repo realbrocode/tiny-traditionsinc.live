@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CHARADES, LEFT_RIGHT_STORY, THREE_IN_FIVE } from '../content';
+import { CHARADES, LEFT_RIGHT_STORY, THREE_IN_FIVE, MINUTE_CHALLENGES, TREASURE_HUNT } from '../content';
 import { charadesReducer as cr, initCharades, promptText, actorOf } from './charades';
 import { fiveReducer as fr, initFive, judgeResult, onSpot, prompt } from './threeInFive';
-import { minuteReducer as mr, initMinute, supplyList, totals } from './minute';
+import { minuteReducer as mr, initMinute, supplyList, totals, current } from './minute';
 import { lrReducer as lr, initLR, tokenize, SENTENCES, TOTAL_WORDS, wordDelay } from './leftRight';
-import { huntReducer as hr, initHunt, setupList, playable } from './treasureHunt';
+import { huntReducer as hr, initHunt, setupList, playable, clueText, hintText, answerFor } from './treasureHunt';
 
 const P = [{ id: 'a', name: 'Sue', avatar: 'elf' }, { id: 'b', name: 'Bob', avatar: 'santa' }, { id: 'c', name: 'Ann', avatar: 'star' }];
 
@@ -108,6 +108,25 @@ describe('60 second challenges', () => {
   it('splits the supplies list', () => {
     expect(supplyList('Candy canes, a table')).toEqual(['Candy canes', 'A table']);
   });
+
+  it('has 20 games and up to 4 teams', () => {
+    expect(MINUTE_CHALLENGES).toHaveLength(20);
+    let st = mr(initMinute(), { type: 'start' });
+    for (const n of ['Elves', 'Reindeer', 'Snowmen', 'Penguins', 'Grinches']) st = mr(st, { type: 'addContestant', name: n });
+    expect(st.contestants.map((c) => c.name)).toEqual(['Elves', 'Reindeer', 'Snowmen', 'Penguins']);
+  });
+
+  it('the random spinner puts its pick up next', () => {
+    let st = mr(initMinute(), { type: 'start' });
+    st = mr(st, { type: 'random', challenge: 17 });
+    expect(st.step).toBe('card');
+    expect(current(st).name).toBe(MINUTE_CHALLENGES[17].name);
+    st = mr(mr(mr(st, { type: 'go' }), { type: 'stop' }), { type: 'random', challenge: 3 });
+    expect(st.pos).toBe(1);
+    expect(current(st).name).toBe(MINUTE_CHALLENGES[3].name);
+    expect(st.lineup.filter((c) => c === 3)).toHaveLength(1);
+    expect(mr(st, { type: 'random', challenge: 17 })).toBe(st); // already played
+  });
 });
 
 describe('left right', () => {
@@ -139,18 +158,45 @@ describe('left right', () => {
 });
 
 describe('treasure hunt', () => {
-  it('setup list chains clues and ends with the treasure', () => {
-    const list = setupList(3);
-    expect(list.map((l) => l.text)).toEqual(['Hide clue 2 at', 'Hide clue 3 at', 'Hide the treasure at']);
-    expect(list[0].spot).toBe('the fridge');
+  it('has kids and teens levels of 10 cards', () => {
+    expect(TREASURE_HUNT.kids).toHaveLength(10);
+    expect(TREASURE_HUNT.teens).toHaveLength(10);
   });
 
-  it('plays through the clues to the treasure, demo stops early', () => {
-    let st = hr(hr(initHunt({ demoLimit: 3 }), { type: 'start' }), { type: 'hunt' });
-    expect(playable(st)).toBe(3);
-    st = hr(hr(st, { type: 'found' }), { type: 'found' });
-    expect(st.clue).toBe(2);
-    st = hr(st, { type: 'found' });
+  it('setup chains card N to the answer of card N−1, and the gift goes where the grown-up says', () => {
+    let st = hr(hr(initHunt(), { type: 'start' }), { type: 'level', level: 'teens' });
+    let list = setupList(st);
+    expect(list[0]).toEqual({ text: 'Hide card 2 at', spot: 'a mirror' });
+    expect(list[9].text).toBe('Hide the gift at');
+    st = hr(st, { type: 'prize', spot: 'the garage' });
+    list = setupList(st);
+    expect(list[9].spot).toBe('the garage');
+    expect(clueText(st, 9)).toContain('the garage!');
+  });
+
+  it('hints show the first letter, then the answer', () => {
+    expect(hintText('the fridge', 1)).toBe('It starts with F: F _ _ _ _ _');
+    expect(hintText('a pair of shoes', 1)).toMatch(/^It starts with S/);
+    expect(hintText('the fridge', 2)).toBe('It’s the fridge.');
+    let st = hr(hr(hr(initHunt(), { type: 'start' }), { type: 'level', level: 'kids' }), { type: 'hunt', now: 1000 });
+    st = hr(hr(hr(st, { type: 'hint' }), { type: 'hint' }), { type: 'hint' });
+    expect(st.hint).toBe(2);
+    expect(answerFor(st, 0)).toBe('the fridge');
+    st = hr(st, { type: 'found', now: 2000 });
+    expect(st).toMatchObject({ clue: 1, hint: 0, hints: 2 });
+  });
+
+  it('plays through to the treasure with a timer; the demo stops early', () => {
+    let st = hr(hr(hr(initHunt(), { type: 'start' }), { type: 'level', level: 'kids' }), { type: 'hunt', now: 1000 });
+    for (let i = 0; i < 10; i++) st = hr(st, { type: 'found', now: 61_000 });
     expect(st.phase).toBe('end');
+    expect((st.endedAt! - st.startedAt!) / 1000).toBe(60);
+
+    let d = hr(hr(hr(initHunt({ demoLimit: 3 }), { type: 'start' }), { type: 'level', level: 'kids' }), { type: 'hunt', now: 0 });
+    expect(playable(d)).toBe(3);
+    d = hr(hr(hr(d, { type: 'found', now: 1 }), { type: 'found', now: 2 }), { type: 'found', now: 3 });
+    expect(d.mode).toBe('demo');
+    d = hr(d, { type: 'unlock' });
+    expect(d).toMatchObject({ mode: 'hunt', clue: 3 });
   });
 });

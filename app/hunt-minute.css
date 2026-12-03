@@ -1,0 +1,144 @@
+/* ============================================================
+   Treasure Hunt — "North Pole Map"
+   forest #1E4D3A · berry #C8102E · parchment #FBF2DF · gold #D9A441 · dotted map trails
+   ============================================================ */
+.th-map {
+  --th-forest: #1e4d3a; --th-berry: #c8102e; --th-parch: #fbf2df; --th-gold: #d9a441; --th-ink: #2b1d12;
+  flex: 1; position: relative; display: flex; flex-direction: column; padding: clamp(10px, 1.4vw, 28px);
+}
+.th-map::before { /* the map: forest board with dotted trails */
+  content: ''; position: absolute; inset: clamp(8px, 1.2vw, 24px); z-index: -1; border-radius: 34px;
+  background:
+    radial-gradient(circle, rgba(251, 242, 223, 0.22) 2.5px, transparent 3px) 0 0 / 26px 26px,
+    var(--th-forest);
+  border: 4px solid var(--th-ink);
+}
+.th-map .th-setup, .th-map .th-hunt, .th-levels { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3vh; padding: 4vh 4vw 3vh; }
+.th-parchment {
+  position: relative; background: var(--th-parch); color: var(--th-ink); border: 4px solid var(--th-ink); border-radius: 22px;
+  padding: clamp(18px, 2vw, 40px); box-shadow: 8px 8px 0 var(--th-ink);
+}
+.th-tag { display: inline-block; font: 700 var(--fs-host-small) var(--font-small); letter-spacing: 0.1em; text-transform: uppercase; color: var(--th-berry); }
+.th-check { width: min(100%, 1000px); margin: 3vh auto; }
+.th-check h2 { font: clamp(34px, 3.6vw, 78px) var(--font-display); }
+.th-check > p { font: 500 var(--fs-host-small) / 1.4 var(--font-ui); color: #5c4a3a; margin: 4px 0 14px; }
+.th-check ol { list-style: none; display: grid; gap: 8px; }
+.th-map .th-item { background: rgba(43, 29, 18, 0.06); }
+.th-map .th-item.on { background: rgba(217, 164, 65, 0.3); }
+.th-map .th-item.on .box { background: var(--th-forest); border-color: var(--th-forest); }
+.th-map .th-item.given .box { border-color: var(--th-berry); color: var(--th-berry); }
+.th-prize { display: grid; gap: 6px; margin-top: 16px; }
+.th-prize label { font: 700 var(--fs-host-small) var(--font-ui); }
+.th-prize small { font-weight: 500; color: #6b5844; }
+.th-prize input { font: 600 var(--fs-host-body) var(--font-ui); border: 3px solid var(--th-ink); border-radius: 14px; padding: 0.4em 0.6em; background: #fff; color: var(--th-ink); }
+.th-check .th-foot { justify-content: flex-end; }
+.th-check .fine a { color: var(--th-berry); }
+
+.th-levels h2 { font: var(--fs-host-h2) var(--font-display); text-shadow: 0 0.06em 0 var(--th-ink); margin-top: 3vh; }
+.th-level-row { display: grid; grid-template-columns: repeat(2, minmax(0, 520px)); gap: clamp(16px, 2.4vw, 48px); }
+.th-level {
+  display: grid; justify-items: center; gap: 8px; text-align: center; cursor: pointer; background: var(--th-parch); color: var(--th-ink);
+  border: 4px solid var(--th-ink); border-radius: 26px; padding: clamp(18px, 2vw, 40px); box-shadow: 8px 8px 0 var(--th-ink); transition: transform var(--t-tap) var(--spring);
+}
+.th-level:hover { transform: translateY(-4px) rotate(-0.6deg); }
+.th-level:active { transform: translateY(4px); box-shadow: 3px 3px 0 var(--th-ink); }
+.th-level .av { width: clamp(80px, 8vw, 160px); height: clamp(80px, 8vw, 160px); }
+.th-level b { font: clamp(40px, 4vw, 86px) / 1 var(--font-display); color: var(--th-berry); }
+.th-level.teens b { color: var(--th-forest); }
+.th-level small { font: 600 var(--fs-host-small) var(--font-ui); }
+.th-level em { font: 500 clamp(14px, 1vw, 21px) / 1.35 var(--font-ui); color: #6b5844; }
+
+.th-top { display: flex; align-items: center; justify-content: center; gap: 2vw; flex-wrap: wrap; width: 100%; }
+.th-map .th-trail { list-style: none; display: flex; align-items: center; gap: 0; flex-wrap: wrap; justify-content: center; }
+.th-map .th-trail li {
+  position: relative; width: clamp(34px, 3vw, 58px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: var(--th-parch); color: var(--th-ink); border: 3px solid var(--th-ink); font: clamp(16px, 1.3vw, 26px) var(--font-display);
+  margin-right: clamp(14px, 1.6vw, 30px); opacity: 1; filter: none;
+}
+.th-map .th-trail li:not(.chest)::after { /* dotted trail to the next stop */
+  content: ''; position: absolute; left: 100%; top: 50%; width: clamp(14px, 1.6vw, 30px); border-top: 4px dotted var(--th-parch);
+}
+.th-map .th-trail li.found { background: var(--th-gold); }
+.th-map .th-trail li.now { background: var(--th-berry); color: #fff; transform: scale(1.25); }
+.th-map .th-trail li.locked { opacity: 0.45; }
+.th-map .th-trail li.chest { width: clamp(52px, 4.6vw, 90px); border: 0; background: none; margin-right: 0; }
+.th-timer { display: inline-flex; align-items: center; gap: 8px; background: var(--th-ink); color: var(--th-parch); border: 3px solid var(--th-gold); border-radius: 999px; padding: 0.25em 0.8em; font: clamp(22px, 2vw, 42px) var(--font-display); font-variant-numeric: tabular-nums; }
+.th-map .th-clue { width: min(100%, 1100px); text-align: center; padding-top: clamp(40px, 4vw, 70px); }
+.th-map .th-clue h2 { font: clamp(32px, 4vw, 88px) / 1.1 var(--font-display); margin-top: 0.2em; }
+.th-peeker { position: absolute; left: 50%; top: 0; translate: -50% -60%; width: clamp(70px, 7vw, 140px); height: clamp(70px, 7vw, 140px); }
+.th-hint { margin-top: 1.2em; display: inline-block; background: var(--th-gold); color: var(--th-ink); border: 3px solid var(--th-ink); border-radius: 14px; padding: 0.3em 0.8em; font: clamp(20px, 2vw, 44px) var(--font-display); letter-spacing: 0.02em; }
+.th-map .tv-controls .pill-btn { background: var(--th-ink); }
+.th-map .tv-controls .pill-btn.butter { background: var(--th-gold); color: var(--th-ink); }
+.th-map .big-btn:not(.cream):not(.butter) { background: var(--th-berry); box-shadow: 0 8px 0 #7d0a1c, 0 18px 30px rgba(0, 0, 0, 0.3); }
+.th-map .clue-pop, .th-map .pop { animation: th-pop 500ms var(--spring) both; }
+@keyframes th-pop { from { opacity: 0; transform: translateY(26px) rotate(1deg); } }
+
+/* ============================================================
+   60 Second Challenges — "Candy Cane Arcade"
+   peppermint #E63946 · mint #2A9D8F · night #1D3557 · gold #FFC21A · candy stripes · giant stopwatch
+   ============================================================ */
+.mc-arcade {
+  --mc-pep: #e63946; --mc-mint: #2a9d8f; --mc-night: #1d3557; --mc-gold: #ffc21a;
+  --mc-stripe: repeating-linear-gradient(45deg, var(--mc-pep) 0 14px, #fff 14px 28px);
+  flex: 1; position: relative; display: flex; flex-direction: column; padding: clamp(10px, 1.4vw, 28px);
+}
+.mc-arcade::before { /* night arcade cabinet with a candy-stripe frame */
+  content: ''; position: absolute; inset: clamp(8px, 1.2vw, 24px); z-index: -1; border-radius: 34px;
+  background: var(--mc-night); border: 10px solid transparent;
+  background-image: linear-gradient(var(--mc-night), var(--mc-night)), var(--mc-stripe);
+  background-origin: border-box; background-clip: padding-box, border-box;
+}
+.mc-arcade .mc-lineup, .mc-arcade .tv-grid { padding: 4vh 4vw; }
+.mc-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.mc-arcade .mc-pick h2 { color: #fff; text-shadow: 0 0.06em 0 var(--mc-pep); }
+.mc-arcade .mc-toggle { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.16); }
+.mc-arcade .mc-grid li.on .mc-toggle { background: #fff; box-shadow: 0 0 0 4px var(--mc-pep), 0 6px 0 rgba(0, 0, 0, 0.25); }
+.mc-arcade .mc-grid li.on .mc-no { background: var(--mc-pep); }
+.mc-arcade .teams { background: rgba(255, 255, 255, 0.07); border: 4px solid var(--mc-mint); backdrop-filter: none; }
+.mc-arcade .teams h3 small { font: 600 0.55em var(--font-small); opacity: 0.8; }
+.mc-arcade .mc-players li { background: #fff; }
+.mc-arcade .big-btn.butter { background: var(--mc-gold); }
+.mc-arcade .big-btn.pine { background: var(--mc-mint); box-shadow: 0 6px 0 #1b6b62; }
+.mc-arcade .big-btn:not(.cream):not(.butter):not(.pine) { background: var(--mc-pep); box-shadow: 0 8px 0 #9e1f2a, 0 18px 30px rgba(0, 0, 0, 0.3); }
+.mc-arcade .mc-card { border: 6px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--mc-stripe) border-box; }
+.mc-arcade .mc-need { background: #e3f4f1; }
+.mc-arcade .mc-need h3 { color: var(--mc-mint); }
+
+.mc-watch { position: relative; width: clamp(280px, 34vw, 680px); aspect-ratio: 1; display: grid; place-items: center; margin-top: 2vh; }
+.mc-watch svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.mc-watch::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #fff; border: 10px solid transparent; background-image: linear-gradient(#fff, #fff), var(--mc-stripe); background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 16px 0 rgba(0, 0, 0, 0.3); }
+.mc-crown { position: absolute; top: -7%; left: 50%; translate: -50% 0; width: 16%; height: 9%; background: var(--mc-gold); border: 5px solid var(--mc-night); border-radius: 12px 12px 4px 4px; z-index: -1; }
+.mc-ring-bg { fill: none; stroke: #f1e6e7; stroke-width: 16; }
+.mc-ring { fill: none; stroke: var(--mc-mint); stroke-width: 16; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 300ms; }
+.mc-arcade .mc-clock b { position: relative; color: var(--mc-night); text-shadow: none; font-size: clamp(110px, 14vw, 300px); }
+.mc-arcade .mc-clock.low .mc-ring { stroke: var(--mc-pep); }
+.mc-arcade .mc-clock.low b { color: var(--mc-pep); }
+.mc-arcade .mc-clock.low .mc-watch { animation: mc-shake 1s ease-in-out infinite; }
+@keyframes mc-shake { 0%, 100% { rotate: 0deg; } 25% { rotate: -1.2deg; } 75% { rotate: 1.2deg; } }
+.mc-arcade .mc-clock .tag.light { background: var(--mc-gold); color: var(--mc-night); }
+.mc-arcade .mc-board li { border-left: 8px solid var(--mc-mint); }
+
+.mc-spin {
+  position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: 2vh;
+  background: rgba(29, 53, 87, 0.92); border-radius: 34px; text-align: center;
+}
+.mc-spin-label { font: 700 var(--fs-host-small) var(--font-small); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mc-gold); }
+.mc-spin b {
+  font: clamp(48px, 7vw, 150px) / 1 var(--font-display); color: var(--mc-night); padding: 0.25em 0.6em; border-radius: 28px;
+  border: 10px solid transparent; background: linear-gradient(#fff, #fff) padding-box, var(--mc-stripe) border-box;
+  animation: mc-flick 120ms ease-out;
+}
+@keyframes mc-flick { from { transform: translateY(-14px); opacity: 0.4; } }
+
+@media (max-width: 820px) {
+  .th-level-row { grid-template-columns: 1fr; }
+  .th-map .th-trail li { margin-right: 8px; }
+  .th-map .th-trail li:not(.chest)::after { width: 8px; }
+  .th-map .th-setup, .th-map .th-hunt, .th-levels { padding: 7vh 12px 3vh; }
+  .mc-arcade .mc-lineup, .mc-arcade .tv-grid { padding: 7vh 12px 3vh; }
+  .mc-watch { width: min(78vw, 360px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-arcade .mc-clock.low .mc-watch, .mc-spin b, .th-map .pop { animation: none; }
+  .mc-ring { transition: none; }
+}

@@ -11,9 +11,9 @@ import { GAME_BY_SLUG } from '@/lib/games/registry';
 import type { SvgName } from '@/lib/svg.generated';
 
 export interface Me { id: string; name: string; avatar: string }
-export interface PhoneProps<V = unknown> { view: V; me: Me; send: (action: { type: string } & Record<string, unknown>) => void; direct: Record<string, unknown> | null }
+export interface PhoneProps<V = unknown, P = unknown> { view: V; me: Me; send: (action: { type: string } & Record<string, unknown>) => void; direct: Record<string, unknown> | null; priv: P | null }
 
-const PHONES: Record<string, React.ComponentType<PhoneProps<any>>> = { // eslint-disable-line @typescript-eslint/no-explicit-any
+const PHONES: Record<string, React.ComponentType<PhoneProps<any, any>>> = { // eslint-disable-line @typescript-eslint/no-explicit-any
   'roll-and-swap': dynamic(() => import('./RollAndSwapPhone')),
   bingo: dynamic(() => import('./BingoPhone')),
   trivia: dynamic(() => import('./TriviaPhone')),
@@ -21,6 +21,7 @@ const PHONES: Record<string, React.ComponentType<PhoneProps<any>>> = { // eslint
   'this-or-that': dynamic(() => import('./ThisOrThatPhone')),
   charades: dynamic(() => import('./CharadesPhone')),
   'three-in-five': dynamic(() => import('./ThreeInFivePhone')),
+  'secret-mission': dynamic(() => import('./SecretMissionPhone')),
 };
 
 type Stage = 'loading' | 'missing' | 'join' | 'live' | 'kicked' | 'closed';
@@ -31,11 +32,15 @@ export function PlayerApp({ code }: { code: string }) {
   const [me, setMe] = useState<Me | null>(null);
   const [view, setView] = useState<unknown>(null);
   const [direct, setDirect] = useState<Record<string, unknown> | null>(null);
+  const [priv, setPriv] = useState<unknown>(null);
   const [connected, setConnected] = useState(false);
   const [hostHere, setHostHere] = useState(false);
   const tr = useRef<Transport | null>(null);
   const lsKey = `tt:player:${code}`;
   const viewRef = useRef(view);
+  const pending = useRef<{ aid: string; action: Record<string, unknown>; at: number; last: number }[]>([]);
+  const seq = useRef(0);
+  const session = useRef(Math.random().toString(36).slice(2, 8));
   viewRef.current = view;
 
   useEffect(() => {
@@ -63,18 +68,29 @@ export function PlayerApp({ code }: { code: string }) {
       else if (m.t === 'direct' && (m.to === me.id || m.to === '*')) {
         const data = m.data as Record<string, unknown>;
         if (data.kind === 'kicked') { try { sessionStorage.removeItem(lsKey); } catch { /* ignore */ } setStage('kicked'); return; }
+        if (data.kind === 'ack') { pending.current = pending.current.filter((x) => x.aid !== data.aid); return; }
+        if (data.kind === 'private') { setPriv(data.view ?? null); return; }
         if (data.kind === 'buzz') { vibrate([90, 50, 90]); bell(CHIME.small); }
         setDirect({ ...data, _at: Date.now() });
       }
     });
     // Ask again for the view until it arrives (the host may still be loading).
-    const i = setInterval(() => { if (!viewRef.current) t.send({ t: 'sync' }); }, 2500);
-    return () => { clearInterval(i); t.close(); tr.current = null; };
+    const i = setInterval(() => { if (!viewRef.current) t.send({ t: 'sync', from: me.id }); }, 2500);
+    // Realtime can drop a message: resend actions the TV hasn't acknowledged yet.
+    const r = setInterval(() => {
+      const now = Date.now();
+      pending.current = pending.current.filter((x) => now - x.at < 20_000);
+      for (const x of pending.current) if (now - x.last > 900) { x.last = now; t.send({ t: 'action', from: me.id, aid: x.aid, action: x.action }); }
+    }, 300);
+    return () => { clearInterval(i); clearInterval(r); t.close(); tr.current = null; };
   }, [stage, me, code, lsKey]);
 
   const send = useCallback((action: { type: string } & Record<string, unknown>) => {
     if (!me) return;
-    tr.current?.send({ t: 'action', from: me.id, action });
+    const aid = `${session.current}-${++seq.current}`;
+    const now = Date.now();
+    pending.current.push({ aid, action, at: now, last: now });
+    tr.current?.send({ t: 'action', from: me.id, aid, action });
   }, [me]);
 
   const meta = game ? GAME_BY_SLUG[game] : null;
@@ -105,12 +121,12 @@ export function PlayerApp({ code }: { code: string }) {
       )}
 
       {stage === 'live' && me && (
-        view && Phone ? <Phone view={view} me={me} send={send} direct={direct} /> :
+        view && Phone ? <Phone view={view} me={me} send={send} direct={direct} priv={priv} /> :
           <Waiting text={hostHere ? 'You’re in! Watch the TV.' : 'You’re in! Waiting for the TV…'} />
       )}
 
       {stage === 'live' && me && (
-        <button className="leave" onClick={() => { try { sessionStorage.removeItem(lsKey); } catch { /* ignore */ } tr.current?.close(); setMe(null); setView(null); setStage('join'); }}>
+        <button className="leave" onClick={() => { try { sessionStorage.removeItem(lsKey); } catch { /* ignore */ } tr.current?.close(); setMe(null); setView(null); setPriv(null); setStage('join'); }}>
           Not {me.name}? Change player
         </button>
       )}

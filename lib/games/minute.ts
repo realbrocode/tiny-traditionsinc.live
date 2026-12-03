@@ -1,7 +1,9 @@
-// 60 Second Challenges: build a lineup, run each challenge on a 60s timer, record scores.
+// 60 Second Challenges: build a lineup (or spin for a random game), run each on a 60s timer,
+// and keep score for up to 4 teams.
 import { MINUTE_CHALLENGES } from '../content';
 
 export interface Contestant { id: string; name: string }
+export const MAX_TEAMS = 4;
 
 export interface MinuteState {
   phase: 'intro' | 'play' | 'end';
@@ -35,6 +37,8 @@ export type MinuteAction =
   | { type: 'score'; id: string; points: number }
   | { type: 'next' }
   | { type: 'goto'; pos: number }
+  /** Play this challenge next (the random-game spinner picks it). */
+  | { type: 'random'; challenge: number }
   | { type: 'finish' }
   | { type: 'restart' }
   | { type: 'unlock' };
@@ -87,7 +91,7 @@ export function minuteReducer(st: MinuteState, a: MinuteAction): MinuteState {
 
     case 'addContestant': {
       const name = a.name.replace(/\s+/g, ' ').trim().slice(0, 16);
-      if (!name || st.contestants.length >= 20 || st.contestants.some((c) => c.name.toLowerCase() === name.toLowerCase())) return st;
+      if (!name || st.contestants.length >= MAX_TEAMS || st.contestants.some((c) => c.name.toLowerCase() === name.toLowerCase())) return st;
       return { ...st, contestants: [...st.contestants, { id: `c${st.nextId}`, name }], nextId: st.nextId + 1 };
     }
 
@@ -125,6 +129,16 @@ export function minuteReducer(st: MinuteState, a: MinuteAction): MinuteState {
       if (st.step !== 'score') return st;
       if (st.pos + 1 >= st.lineup.length) return { ...st, phase: 'end' };
       return { ...st, pos: st.pos + 1, step: 'card', left: st.timerSec, running: false };
+    }
+
+    case 'random': {
+      if (a.challenge < 0 || a.challenge >= MINUTE_CHALLENGES.length || st.step === 'run') return st;
+      const pos = st.step === 'lineup' ? 0 : st.step === 'score' ? st.pos + 1 : st.pos;
+      const lineup = st.lineup.filter((c, i) => c !== a.challenge || i < pos);
+      if (lineup.slice(0, pos).includes(a.challenge)) return st; // already played
+      lineup.splice(pos, 0, a.challenge);
+      if (st.step === 'demo') return { ...st, lineup };
+      return { ...st, lineup, pos, step: 'card', left: st.timerSec, running: false };
     }
 
     case 'goto':

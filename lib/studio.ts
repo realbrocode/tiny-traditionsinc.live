@@ -127,6 +127,7 @@ export const AWARDS: Record<GameSlug, string[]> = {
   'minute-challenges': ['Champion of the Minute', 'Steadiest Hands', 'Best Effort'],
   'left-right': ['Best Gift Passer', 'Best Listener', 'Lucky Unwrapper'],
   'treasure-hunt': ['Top Treasure Hunter', 'Super Sleuth', 'Clue Cracker'],
+  'secret-mission': ['Top Agent', 'Master of Disguise', 'Eagle Eye', 'Busted!'],
 };
 
 /** Winners handed from a game's end screen to the certificate maker. */
