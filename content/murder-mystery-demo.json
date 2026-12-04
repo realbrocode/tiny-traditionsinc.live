@@ -1,0 +1,36 @@
+{
+  "title": "Murder at the North Pole",
+  "setting": "Christmas Eve, 1947. The Silver Bell Lounge, the swankiest jazz club at the North Pole. Snow presses against the windows, the band plays low, and the whole of Christmas society has come for the annual Toast to the Season.",
+  "victim": {
+    "name": "Tinsel Malone",
+    "text": "Owner of the Silver Bell Lounge. Charming, generous with a smile, stingy with everything else. Tinsel knew everybody's secrets, and he kept a little book of them."
+  },
+  "intro": "Christmas Eve, 1947. The Silver Bell Lounge glows like a snow globe in the dark. At eleven o'clock, Tinsel Malone raised his silver bell mug and toasted the season. At midnight, as the band played the last chime, he was found slumped over the desk in his back office, his eggnog gone cold. Nobody has left the club. The snow has shut every road. Which means the person who did this is still here, in this room, holding a drink and smiling. Look at your phone. Learn who you are. And trust no one.",
+  "exhibit": { "id": "A", "round": 1, "title": "The Silver Bell Mug", "art": "mug",
+    "text": "Tinsel's personal silver bell mug, found half-empty on his office desk. The eggnog inside smells faintly of bitter almonds. The punch bowl on the bar was tested as well: perfectly safe. More than forty guests drank from it all night." },
+  "sample": {
+    "id": "snowy", "name": "Snowy Vance", "role": "Gossip columnist for the North Pole Herald", "avatar": "snowglobe",
+    "costume": "A hat with a press card in the band, a notebook and a pencil behind your ear.",
+    "bio": "Your column, 'Snow Business', is the first thing everyone reads on a Sunday. Tinsel was your favourite subject and your best source.",
+    "secret": "For two years Tinsel paid you to keep his name out of your column. Tonight he told you the payments were over.",
+    "knows": [
+      { "about": "holly", "text": "Holly Lightfoot is about to be replaced by a younger singer. You were going to print it on Sunday." },
+      { "about": "ivy", "text": "Ivy Malone and Jack Frost were nearly engaged, years ago." },
+      { "about": "pinecone", "text": "Professor Pinecone says Tinsel stole his best toy design, the Jingle Box." }
+    ]
+  },
+  "cast": [
+    { "id": "holly", "name": "Holly Lightfoot", "role": "Star singer of the Silver Bell Lounge", "avatar": "holly", "teaser": "The voice of the North Pole, and Tinsel's biggest star. For now." },
+    { "id": "jack", "name": "Jack Frost", "role": "The ice-delivery king of the North Pole", "avatar": "icicle", "teaser": "Every ice cube in the North Pole comes from Jack. So do most of the favours." },
+    { "id": "ginger", "name": "Ginger Snap", "role": "Bookkeeper of the Silver Bell Lounge", "avatar": "gingerbread", "teaser": "Ginger keeps the books, the keys and her opinions to herself." },
+    { "id": "ivy", "name": "Ivy Malone", "role": "Tinsel's wife", "avatar": "wreath", "teaser": "Mrs. Malone. Elegant, admired and, as of midnight, very rich." },
+    { "id": "nutmeg", "name": "Nutmeg Noel", "role": "Head bartender", "avatar": "eggnog", "teaser": "Nutmeg's eggnog is famous. Tonight it might be infamous." },
+    { "id": "dash", "name": "Dash Comet", "role": "Former champion sleigh racer", "avatar": "sleigh", "teaser": "Once the fastest sleigh at the North Pole. Now just fast with an excuse." },
+    { "id": "candy", "name": "Candy Kane", "role": "Owner of the rival club, the Peppermint Room", "avatar": "candycane", "teaser": "Candy runs the second-best club in town, and hates that word 'second'." },
+    { "id": "snowy", "name": "Snowy Vance", "role": "Gossip columnist for the North Pole Herald", "avatar": "snowglobe", "teaser": "If it happened at the North Pole, Snowy printed it. Usually before it happened." },
+    { "id": "pinecone", "name": "Professor Pinecone", "role": "Toy inventor and amateur chemist", "avatar": "pinecone", "teaser": "The Professor's toys delight children. His experiments alarm everybody else." },
+    { "id": "sally", "name": "Sugarplum Sally", "role": "Club photographer", "avatar": "lights", "teaser": "Sally's flashbulbs catch everything. Smile." },
+    { "id": "blitz", "name": "Blitz Donner", "role": "Head of security", "avatar": "reindeer", "teaser": "Nobody gets past Blitz. Or so the sign says." },
+    { "id": "carol", "name": "Carol Belle", "role": "Radio host, broadcasting the party live", "avatar": "carols", "teaser": "Carol's voice fills every kitchen at the North Pole. Tonight she's on air from the Silver Bell." }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "title": "Murder at the North Pole",
+  "setting": "Christmas Eve, 1947. The Silver Bell Lounge, the swankiest jazz club at the North Pole. Snow presses against the windows, the band plays low, and the whole of Christmas society has come for the annual Toast to the Season.",
+  "victim": {
+    "name": "Tinsel Malone",
+    "text": "Owner of the Silver Bell Lounge. Charming, generous with a smile, stingy with everything else. Tinsel knew everybody's secrets, and he kept a little book of them."
+  },
+  "narration": {
+    "intro": "Christmas Eve, 1947. The Silver Bell Lounge glows like a snow globe in the dark. At eleven o'clock, Tinsel Malone raised his silver bell mug and toasted the season. At midnight, as the band played the last chime, he was found slumped over the desk in his back office, his eggnog gone cold. Nobody has left the club. The snow has shut every road. Which means the person who did this is still here, in this room, holding a drink and smiling. Look at your phone. Learn who you are. And trust no one.",
+    "rounds": {
+      "1": "Round one: the body. Tinsel Malone was last seen alive just before midnight, shouting from his office to close the door. His mug sat on the desk beside him. The punch bowl on the bar has been tested, and so has the mug. Look at Exhibit A. Then talk. Ask everyone where they were between eleven thirty and midnight, and listen for the stories that don't fit.",
+      "2": "Round two: the ledger. Tinsel's wastebasket held a page torn from the club's books, and the hallway outside his office held a coat-check ticket nobody will admit to. Exhibits B and C are on the table. Somebody at this party has been lying about the time. Somebody else has been lying about money. Find out which is which.",
+      "3": "Round three: midnight. The storeroom at the back of the club holds the rat powder for the cellar, and it is always locked. Exhibit D shows who could open it, and when it was opened. This is your last chance to question the suspects. When the host calls time, every guest will name the one they believe poisoned Tinsel Malone."
+    }
+  },
+  "characters": [
+    {
+      "id": "holly", "name": "Holly Lightfoot", "role": "Star singer of the Silver Bell Lounge", "core": true, "avatar": "holly",
+      "costume": "A sparkling gown, long gloves and a sprig of holly in your hair.",
+      "teaser": "The voice of the North Pole, and Tinsel's biggest star. For now.",
+      "bio": "You have sung at the Silver Bell for six years. The crowds come for your voice, and Tinsel never let you forget who signed your pay.",
+      "secret": "Tonight Tinsel told you he was replacing you with a younger singer after New Year. At 11:55 you stormed into his office and told him he'd regret it. Several people heard you shouting.",
+      "hide": ["Keep the firing quiet as long as you can. It makes you look guilty.", "If someone heard the argument, admit it, but insist he was alive when you left."],
+      "knows": [
+        { "about": "nutmeg", "text": "Nutmeg poured Tinsel's mug from the punch bowl at about 11:15, the same bowl everyone drank from. You had two cups yourself and feel fine." },
+        { "about": "ivy", "text": "Ivy didn't seem to care much for her husband lately. She spent the whole evening near the coat check, far from him." }
+      ],
+      "clues": {
+        "1": ["When you burst into the office at 11:55, Tinsel's silver bell mug was already sitting full on his desk. He hadn't touched it yet. He took a big gulp while you were shouting at him."],
+        "2": ["Tinsel was alive when you left at 11:58. He yelled 'And close the door!' after you. You went straight onto the stage for the midnight song. Carol Belle's radio broadcast can prove it."],
+        "3": ["While you were arguing, Tinsel muttered: 'My own bookkeeper, can you believe it? I'll deal with her after the toast.' You thought he was changing the subject. Now you're not so sure."]
+      }
+    },
+    {
+      "id": "jack", "name": "Jack Frost", "role": "The ice-delivery king of the North Pole", "core": true, "avatar": "icicle",
+      "costume": "A white or pale blue suit, a frosty tie, and a cool attitude.",
+      "teaser": "Every ice cube in the North Pole comes from Jack. So do most of the favours.",
+      "bio": "You supply the ice for every club in town. Tinsel was your biggest customer, and your worst payer.",
+      "secret": "Tinsel owed you four hundred dollars for a year of ice. Tonight you told him in front of the bar that if he didn't pay by New Year, he'd be sorry.",
+      "hide": ["Don't mention how much Tinsel owed you unless someone already knows."],
+      "knows": [
+        { "about": "dash", "text": "Dash Comet has been telling anyone who'd listen that Tinsel ruined his life. He had a folded note in his pocket all night." },
+        { "about": "candy", "text": "Candy Kane has tried to buy the Silver Bell three times. Tinsel laughed at her every time." }
+      ],
+      "clues": {
+        "1": ["At about 10:45, Tinsel pulled you aside and said: 'Don't worry about your money, Jack. My books don't add up. Somebody's been skimming, and I'll know who by midnight.'"],
+        "2": ["Think about it: with Tinsel dead, you'll never see your four hundred dollars. A dead man pays no debts. You had every reason to keep him alive."],
+        "3": ["Around 11:45 you stepped into the back hallway for some air and smelled something bitter, like almonds, near the storeroom door. The door was shut."]
+      }
+    },
+    {
+      "id": "ginger", "name": "Ginger Snap", "role": "Bookkeeper of the Silver Bell Lounge", "core": true, "killer": true, "avatar": "gingerbread",
+      "costume": "A green velvet coat, round spectacles and a neat bun. Carry a little notebook.",
+      "teaser": "Ginger keeps the books, the keys and her opinions to herself.",
+      "bio": "You have kept the Silver Bell's books for eight years. You know where every dollar goes. Lately, some of them have gone to you.",
+      "secret": "You poisoned Tinsel. For a year you have been quietly moving money from the club's books to pay for your little sister Clementine's hospital care. This week Tinsel found the second set of numbers. At 11:38 you took the rat powder from the storeroom with your key, and at 11:40, while he was out front, you stirred it into his mug on the office desk. You collected your coat at 11:52 and came back in as if nothing had happened.",
+      "hide": [
+        "Say you went home early, at about 11:30, and only came back when you heard the commotion.",
+        "Never admit you have a storeroom key. If pressed, say you lost it weeks ago.",
+        "Steer suspicion toward Jack Frost (the money) and Holly Lightfoot (the shouting)."
+      ],
+      "knows": [
+        { "about": "holly", "text": "Holly was in Tinsel's office shouting just before midnight. Half the club heard her." },
+        { "about": "jack", "text": "Jack threatened Tinsel at the bar tonight over money." },
+        { "about": "ivy", "text": "Ivy inherits the club. She'll be the richest widow at the North Pole, or so she thinks." }
+      ],
+      "clues": {
+        "1": ["Stick to your story: you left at 11:30. Ask other people where THEY were, and look shocked."],
+        "2": ["Someone has found the torn ledger page, and a coat-check ticket from 11:52. If anyone links the ticket to your green coat, say lots of people wore green tonight."],
+        "3": ["The storeroom log is out. If they ask about the key, say you lost it weeks ago and Tinsel must have been careless with his. Stay calm. Nobody can prove you were in that office."]
+      }
+    },
+    {
+      "id": "ivy", "name": "Ivy Malone", "role": "Tinsel's wife", "core": true, "avatar": "wreath",
+      "costume": "A red dress, pearls and an elegant fur-trimmed stole.",
+      "teaser": "Mrs. Malone. Elegant, admired and, as of midnight, very rich.",
+      "bio": "You married Tinsel for his charm. The charm wore off years ago. The club, the house and everything in them will now come to you.",
+      "secret": "You have been planning to leave Tinsel after Christmas. You already packed a suitcase, and it is hidden in the coat check.",
+      "hide": ["Don't let anyone know about the suitcase. A wife leaving her husband looks like a wife with a motive."],
+      "knows": [
+        { "about": "ginger", "text": "Last week Ginger asked Tinsel for an advance on her pay for her sick sister Clementine. He laughed and told her the North Pole isn't a charity." },
+        { "about": "jack", "text": "You and Jack Frost were nearly engaged, long before Tinsel. Jack still sends you a single icicle every Christmas." }
+      ],
+      "clues": {
+        "1": ["You stood by the coat check from 11:30 until midnight, checking your hidden suitcase. At about 11:45 you saw Ginger Snap come out of the back hallway that leads to Tinsel's office. She didn't see you."],
+        "2": ["Ginger told everyone she went home at 11:30. But you saw her inside at 11:45, and she collected her green velvet coat from the coat check a few minutes later."],
+        "3": ["Tinsel told you at dinner the club was in trouble: 'We're nearly broke, Ivy, and I think I know why.' If the books are as bad as he said, you've inherited a pile of debts, not a fortune."]
+      }
+    },
+    {
+      "id": "nutmeg", "name": "Nutmeg Noel", "role": "Head bartender", "core": true, "avatar": "eggnog",
+      "costume": "A crisp white shirt, a waistcoat or apron, and a bow tie. A cocktail shaker helps.",
+      "teaser": "Nutmeg's eggnog is famous. Tonight it might be infamous.",
+      "bio": "You have mixed every drink at the Silver Bell for ten years. You made tonight's eggnog, and you poured Tinsel's mug yourself.",
+      "secret": "You water down the expensive brandy and sell the extra bottles on the side. Tinsel caught you last month and made you pay him back.",
+      "hide": ["Keep the brandy business to yourself."],
+      "knows": [
+        { "about": "pinecone", "text": "Professor Pinecone was poking around behind the bar earlier with his little bottles of powder." },
+        { "about": "holly", "text": "Holly asked you for a double before she marched into Tinsel's office at 11:55." }
+      ],
+      "clues": {
+        "1": ["You poured Tinsel's silver bell mug from the punch bowl at about 11:15, in full view of the bar. He carried it back to his office and left it on the desk while he went out front."],
+        "2": ["The storeroom is always locked. At 10:30 you needed extra cups and had to ask Ginger for her key. She watched you, took the key back and dropped it into her coat pocket."],
+        "3": ["Only two people have storeroom keys: Tinsel, who keeps his on a ring in his pocket, and the bookkeeper. Nobody else. Not even you."]
+      }
+    },
+    {
+      "id": "dash", "name": "Dash Comet", "role": "Former champion sleigh racer", "core": true, "avatar": "sleigh",
+      "costume": "A racing scarf, goggles pushed up on your head and a leather jacket.",
+      "teaser": "Once the fastest sleigh at the North Pole. Now just fast with an excuse.",
+      "bio": "Five years ago you lost the Great Christmas Sleigh Race on purpose, after Tinsel bet against you and leaned on you hard. It ended your career.",
+      "secret": "You wrote Tinsel a note tonight: 'Tell the truth about the race, or you'll pay.' You meant you'd go to the newspapers.",
+      "hide": ["Keep the note to yourself. It sounds much worse than you meant it."],
+      "knows": [
+        { "about": "jack", "text": "Jack Frost threatened Tinsel loudly at the bar tonight over money." },
+        { "about": "ivy", "text": "Ivy has been hanging around the coat check all night, as if she was guarding something." }
+      ],
+      "clues": {
+        "1": ["You were outside with the sleighs from 11:35 until midnight. Blitz Donner, the security chief, can vouch for you."],
+        "2": ["Through the back window at about 11:42 you saw someone in a green coat slip out of Tinsel's office and hurry down the hallway. You couldn't see the face."],
+        "3": ["Your note asked Tinsel to confess about the race. A dead man can't confess. You needed him alive more than anyone here."]
+      }
+    },
+    {
+      "id": "candy", "name": "Candy Kane", "role": "Owner of the rival club, the Peppermint Room", "core": false, "avatar": "candycane",
+      "costume": "Red and white stripes, sharp lipstick and a confident smile.",
+      "teaser": "Candy runs the second-best club in town, and hates that word 'second'.",
+      "bio": "Your club, the Peppermint Room, is across the square. You have wanted the Silver Bell for years.",
+      "secret": "You visited Tinsel in his office at 10:50 tonight with a final offer for the club. He tore it up in front of you.",
+      "hide": ["Don't mention you were in his office tonight unless someone saw you."],
+      "knows": [
+        { "about": "nutmeg", "text": "Nutmeg has been selling the Silver Bell's brandy out the back door. Everybody in the trade knows." },
+        { "about": "ginger", "text": "Ginger Snap once asked you, very quietly, whether the Peppermint Room needed a bookkeeper." }
+      ],
+      "clues": {
+        "1": ["When you left Tinsel's office at 10:50, his desk had no mug on it. He was still out front with it."],
+        "2": ["At the bar Tinsel boasted: 'Someone's been feeding the snowman out of my books, and I've found the second set of numbers.'"],
+        "3": ["You'll gladly buy the club now, but from Ivy. You need Tinsel's widow to like you, not to suspect you."]
+      }
+    },
+    {
+      "id": "snowy", "name": "Snowy Vance", "role": "Gossip columnist for the North Pole Herald", "core": false, "avatar": "snowglobe",
+      "costume": "A hat with a press card in the band, a notebook and a pencil behind your ear.",
+      "teaser": "If it happened at the North Pole, Snowy printed it. Usually before it happened.",
+      "bio": "Your column, 'Snow Business', is the first thing everyone reads on a Sunday. Tinsel was your favourite subject and your best source.",
+      "secret": "For two years Tinsel paid you to keep his name out of your column. Tonight he told you the payments were over.",
+      "hide": ["Never admit you took money to keep stories quiet."],
+      "knows": [
+        { "about": "holly", "text": "Holly Lightfoot is about to be replaced by a younger singer. You were going to print it on Sunday." },
+        { "about": "ivy", "text": "Ivy Malone and Jack Frost were nearly engaged, years ago." },
+        { "about": "pinecone", "text": "Professor Pinecone says Tinsel stole his best toy design, the Jingle Box." }
+      ],
+      "clues": {
+        "1": ["You saw Nutmeg pour Tinsel's mug at 11:15 from the same punch bowl you drank from. You're fine."],
+        "2": ["At 11:50 you noticed Ginger Snap at the coat check, collecting a green velvet coat. Didn't she say she'd gone home?"],
+        "3": ["Your notebook: Tinsel told you on Tuesday, 'I've got a thief in the counting house. Christmas Eve, I'm cleaning house.'"]
+      }
+    },
+    {
+      "id": "pinecone", "name": "Professor Pinecone", "role": "Toy inventor and amateur chemist", "core": false, "avatar": "pinecone",
+      "costume": "A tweed jacket, a bow tie and a lab coat or magnifying glass.",
+      "teaser": "The Professor's toys delight children. His experiments alarm everybody else.",
+      "bio": "You invent toys for the North Pole's workshops. You also carry a small kit of powders everywhere you go.",
+      "secret": "Tinsel stole your design for the Jingle Box and sold it as his own. You came tonight to demand a share.",
+      "hide": ["Don't bring up the Jingle Box unless you have to."],
+      "knows": [
+        { "about": "dash", "text": "Dash Comet was waving a folded note at the bar earlier, muttering that Tinsel would pay." },
+        { "about": "candy", "text": "Candy Kane came out of Tinsel's office at about 10:50 looking furious." }
+      ],
+      "clues": {
+        "1": ["Your powders tonight are snow-making powder for a toy demonstration, completely harmless. You'll gladly show anyone."],
+        "2": ["The bitter almond smell on Exhibit A points to rat powder, like the tin kept for the cellar in most clubs. It isn't anything in your kit."],
+        "3": ["Rat powder works within minutes. Whoever poisoned the mug did it shortly before Tinsel drank, sometime after he left the mug on his desk."]
+      }
+    },
+    {
+      "id": "sally", "name": "Sugarplum Sally", "role": "Club photographer", "core": false, "avatar": "lights",
+      "costume": "A pillbox hat, a pretty dress and a camera on a strap.",
+      "teaser": "Sally's flashbulbs catch everything. Smile.",
+      "bio": "You take the photos the guests buy at the end of the night. Your camera stamps the time on every picture.",
+      "secret": "You have been sneaking photos of the guests in compromising moments, to sell to Snowy Vance's newspaper.",
+      "hide": ["Don't let anyone find out about the photos you sell to the paper."],
+      "knows": [
+        { "about": "ivy", "text": "Ivy Malone stood by the coat check from 11:30 until midnight. She's in nine of your photos." },
+        { "about": "carol", "text": "Carol Belle broadcast the whole party live on the radio from the stage." }
+      ],
+      "clues": {
+        "1": ["Your 11:41 photo of the dance floor shows, in the background, a figure in a green coat heading into the back hallway toward Tinsel's office."],
+        "2": ["Your 11:50 photo by the coat check shows Ginger Snap handing over a ticket for her coat."],
+        "3": ["Not one of your photos shows Holly near Tinsel's office before 11:55. Before that she was at the bar, in plain view."]
+      }
+    },
+    {
+      "id": "blitz", "name": "Blitz Donner", "role": "Head of security", "core": false, "avatar": "reindeer",
+      "costume": "A dark suit, sunglasses and a serious expression.",
+      "teaser": "Nobody gets past Blitz. Or so the sign says.",
+      "bio": "You keep order at the Silver Bell and look after the sleighs out front.",
+      "secret": "You fell asleep in the sleigh shed from about 11:10 to 11:30, and the back hallway door was propped open all that time.",
+      "hide": ["Never admit you dozed off on duty."],
+      "knows": [
+        { "about": "dash", "text": "Dash Comet was outside with you, by the sleighs, from 11:35 until midnight." },
+        { "about": "jack", "text": "Jack Frost stepped into the back hallway for air at about 11:45. He came out a minute later, sniffing." }
+      ],
+      "clues": {
+        "1": ["Only staff use the back hallway. It connects the bar, the storeroom and Tinsel's office."],
+        "2": ["You found the coat-check ticket, Exhibit C, on the hallway floor right outside Tinsel's office, at 12:05."],
+        "3": ["When you checked the storeroom after midnight, it was locked, and the rat powder tin on the shelf had been opened. Someone locked it behind them."]
+      }
+    },
+    {
+      "id": "carol", "name": "Carol Belle", "role": "Radio host, broadcasting the party live", "core": false, "avatar": "carols",
+      "costume": "A glamorous dress or suit, a big smile and a microphone.",
+      "teaser": "Carol's voice fills every kitchen at the North Pole. Tonight she's on air from the Silver Bell.",
+      "bio": "You host 'Carols with Carol' on North Pole radio. Tonight's show goes out live from the Silver Bell stage.",
+      "secret": "Tinsel promised your station an exclusive story tonight, 'a scandal at the Silver Bell', and paid you to stay until midnight for it.",
+      "hide": ["Keep quiet about the money Tinsel gave you for the scoop."],
+      "knows": [
+        { "about": "holly", "text": "Holly sang the midnight song live on your show. She came on stage at 11:58, out of breath." },
+        { "about": "sally", "text": "Sugarplum Sally's camera stamps the time on every photo." }
+      ],
+      "clues": {
+        "1": ["Your broadcast log has Tinsel on the microphone at 11:35, announcing the midnight countdown. He was out front then, not in his office."],
+        "2": ["Tinsel told you the scandal involved 'the books', and that he'd name names after the toast."],
+        "3": ["Holly was on stage from 11:58 until well after midnight. Your recording proves it. Whatever happened in that office after 11:58, Holly wasn't there."]
+      }
+    }
+  ],
+  "exhibits": [
+    { "id": "A", "round": 1, "title": "The Silver Bell Mug", "art": "mug",
+      "text": "Tinsel's personal silver bell mug, found half-empty on his office desk. The eggnog inside smells faintly of bitter almonds. The punch bowl on the bar was tested as well: perfectly safe. More than forty guests drank from it all night." },
+    { "id": "B", "round": 2, "title": "A Torn Ledger Page", "art": "stocking",
+      "text": "Found crumpled in Tinsel's wastebasket. Two columns of figures for December: one in Tinsel's scrawl, one in neat green ink. They differ by four thousand dollars. In the margin, in Tinsel's hand: 'Two sets of books. After the toast.'" },
+    { "id": "C", "round": 2, "title": "Coat-Check Ticket No. 47", "art": "gifttag",
+      "text": "Found on the floor of the back hallway, just outside Tinsel's office. Stamped 11:52 PM. The coat-check log lists ticket 47 as one green velvet coat." },
+    { "id": "D", "round": 3, "title": "The Storeroom Key Log", "art": "toyshop",
+      "text": "The storeroom, where the tin of rat powder for the cellar is kept, has two keys: one on Tinsel's key ring, found still in his pocket, and one held by the club's bookkeeper. The lock's counter shows the door was opened once tonight after ten thirty: at 11:38 PM." }
+  ],
+  "solution": {
+    "killer": "ginger",
+    "how": "At 11:38 Ginger opened the storeroom with her bookkeeper's key and took the rat powder. At 11:40, while Tinsel was out front announcing the countdown, she slipped into his office and stirred it into his silver bell mug. She collected her green velvet coat at 11:52, dropping ticket 47 in the hallway, and pretended she had gone home at 11:30.",
+    "confession": "Ginger Snap sets down her notebook. 'Clementine is nine years old,' she says quietly. 'The hospital wanted more than I could ever earn, and Tinsel had more than he could ever spend. I only borrowed it. I meant to put it all back. When he found the second set of books, he said he'd have me arrested on Christmas morning, in front of everyone. I had my key. I knew where the tin was. I didn't think. I just didn't want her to spend Christmas alone.' Outside, the snow keeps falling on the Silver Bell Lounge. Case closed.",
+    "gotAway": "But the room got it wrong. While everyone pointed elsewhere, the real culprit buttoned up a green velvet coat and quietly said goodnight. It was Ginger Snap, the bookkeeper. She took the rat powder from the storeroom with her own key at 11:38, stirred it into Tinsel's mug at 11:40 and collected her coat at 11:52. Tinsel had found the second set of books, the ones she kept to pay for her little sister's hospital care. By the time the snow stops, Ginger Snap will be long gone."
+  }
+}
