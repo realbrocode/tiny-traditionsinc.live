@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import type { GameSlug } from '@/lib/games/registry';
 
 // Each game is its own chunk, so the host page only downloads the game being played.
-const HOSTS: Record<GameSlug, React.ComponentType<{ serverUnlocked: boolean }>> = {
+const HOSTS: Partial<Record<GameSlug, React.ComponentType<{ serverUnlocked: boolean }>>> = {
   'roll-and-swap': dynamic(() => import('./RollAndSwapHost')),
   bingo: dynamic(() => import('./BingoHost')),
   trivia: dynamic(() => import('./TriviaHost')),
@@ -19,5 +19,6 @@ const HOSTS: Record<GameSlug, React.ComponentType<{ serverUnlocked: boolean }>> 
 
 export function GameHost({ slug, unlocked }: { slug: GameSlug; unlocked: boolean }) {
   const Host = HOSTS[slug];
+  if (!Host) return null;
   return <Host serverUnlocked={unlocked} />;
 }

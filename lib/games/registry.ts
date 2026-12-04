@@ -3,7 +3,8 @@ import type { CastId } from '../cast';
 
 export type GameSlug =
   | 'roll-and-swap' | 'bingo' | 'trivia' | 'charades' | 'most-likely-to'
-  | 'this-or-that' | 'three-in-five' | 'minute-challenges' | 'left-right' | 'treasure-hunt' | 'secret-mission';
+  | 'this-or-that' | 'three-in-five' | 'minute-challenges' | 'left-right' | 'treasure-hunt' | 'secret-mission'
+  | 'murder-mystery';
 
 export const ETSY_SHOP_URL = 'https://www.etsy.com/shop/TinyTraditionsInc';
 
@@ -20,9 +21,17 @@ export interface GameMeta {
   demo: { limit: number; unit: string };
   phones: 'none' | 'optional' | 'best';
   players: string;
+  /** Sold on its own: the Party Box code does not open it. */
+  premium?: true;
 }
 
 export const GAMES: GameMeta[] = [
+  {
+    slug: 'murder-mystery', title: 'Murder at the North Pole', product: 'Christmas Murder Mystery Party Game',
+    tagline: 'A 1947 jazz club, a poisoned eggnog, and a killer at your party.', cover: ['eggnog', 'snowglobe'], host: 'nutmeg', accent: 'tomato',
+    howTo: ['Open a room on the TV. Everyone joins on their phone and gets a character.', 'Read your secret dossier. Lie, gossip and swap clues over three rounds.', 'Vote for the killer. Then hear the confession.'],
+    demo: { limit: 1, unit: 'round' }, phones: 'best', players: '6–12 players', premium: true,
+  },
   {
     slug: 'roll-and-swap', title: 'Roll & Swap', product: 'Roll & Swap gift exchange',
     tagline: 'Roll the die, grab a gift, steal a gift.', cover: ['gift', 'santa'], host: 'santa', accent: 'tomato',
@@ -92,6 +101,11 @@ export const GAMES: GameMeta[] = [
 ];
 
 export const GAME_BY_SLUG: Record<string, GameMeta> = Object.fromEntries(GAMES.map((g) => [g.slug, g]));
+
+/** Whether the Party Box code opens this game (premium games are sold separately). */
+export function inBox(slug: GameSlug): boolean {
+  return !GAME_BY_SLUG[slug]?.premium;
+}
 
 export function isGameSlug(s: string): s is GameSlug {
   return s in GAME_BY_SLUG;

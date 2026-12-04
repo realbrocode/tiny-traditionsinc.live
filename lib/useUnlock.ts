@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import type { GameSlug } from './games/registry';
+import { inBox, type GameSlug } from './games/registry';
 
 const LS = 'tt:unlock';
 
@@ -22,7 +22,7 @@ export function useUnlock(slug: GameSlug, serverUnlocked: boolean) {
     if (!stored) return;
     fetch('/api/unlock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: stored }) })
       .then((r) => r.json())
-      .then((d) => { if (d.ok && (d.unlocks.includes('*') || d.unlocks.includes(slug))) setUnlocked(true); })
+      .then((d) => { if (d.ok && ((d.unlocks.includes('*') && inBox(slug)) || d.unlocks.includes(slug))) setUnlocked(true); })
       .catch(() => {});
   }, [slug, serverUnlocked]);
 
@@ -32,7 +32,7 @@ export function useUnlock(slug: GameSlug, serverUnlocked: boolean) {
       const d = await r.json();
       if (!d.ok) return { ok: false, error: d.error };
       if (d.token) try { localStorage.setItem(LS, d.token); } catch { /* ignore */ }
-      const forThisGame = d.unlocks.includes('*') || d.unlocks.includes(slug);
+      const forThisGame = (d.unlocks.includes('*') && inBox(slug)) || d.unlocks.includes(slug);
       if (forThisGame) setUnlocked(true);
       return { ok: true, forThisGame };
     } catch {
