@@ -20,7 +20,12 @@ export function UnlockForm({ game, onRedeem, onDone }: {
       const r = await onRedeem(code);
       setBusy(false);
       if (!r.ok) { setErr(r.error ?? 'That code didn’t work.'); return; }
-      if (!r.forThisGame) { setErr(`That code works, but for a different game. Open that game from the shelf to play it in full.`); return; }
+      if (!r.forThisGame) {
+        setErr(game.premium
+          ? `That code works, but ${game.title} is sold separately and isn’t part of the Party Box. Use the code from its own PDF.`
+          : `That code works, but for a different game. Open that game from the shelf to play it in full.`);
+        return;
+      }
       bell(CHIME.end); confetti(140); onDone();
     }}>
       <div className="field">
