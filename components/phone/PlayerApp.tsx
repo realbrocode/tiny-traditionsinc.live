@@ -22,6 +22,7 @@ const PHONES: Record<string, React.ComponentType<PhoneProps<any, any>>> = { // e
   charades: dynamic(() => import('./CharadesPhone')),
   'three-in-five': dynamic(() => import('./ThreeInFivePhone')),
   'secret-mission': dynamic(() => import('./SecretMissionPhone')),
+  'murder-mystery': dynamic(() => import('./MurderMysteryPhone')),
 };
 
 type Stage = 'loading' | 'missing' | 'join' | 'live' | 'kicked' | 'closed';
