@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { connect, type Msg, type Transport } from '@/lib/room/transport';
+import { canSeal, keyId, makeKeyPair, sharedKey, unseal, type KeyPairJwk, type Sealed } from '@/lib/room/seal';
 import { AVATARS } from '@/lib/cast';
 import { cleanName } from '@/lib/room/codes';
 import { Character } from '../cast/Character';
@@ -22,6 +23,7 @@ const PHONES: Record<string, React.ComponentType<PhoneProps<any, any>>> = { // e
   charades: dynamic(() => import('./CharadesPhone')),
   'three-in-five': dynamic(() => import('./ThreeInFivePhone')),
   'secret-mission': dynamic(() => import('./SecretMissionPhone')),
+  'murder-mystery': dynamic(() => import('./MurderMysteryPhone')),
 };
 
 type Stage = 'loading' | 'missing' | 'join' | 'live' | 'kicked' | 'closed';
@@ -42,6 +44,20 @@ export function PlayerApp({ code }: { code: string }) {
   const seq = useRef(0);
   const session = useRef(Math.random().toString(36).slice(2, 8));
   viewRef.current = view;
+  // This phone's key pair for sealed private views (kept for the tab, like the player id). false = can't seal.
+  const [keys, setKeys] = useState<KeyPairJwk | false | null>(null);
+  const opened = useRef<Map<string, Promise<CryptoKey>>>(new Map());
+  const lastPrivate = useRef(0);
+
+  useEffect(() => {
+    if (!me) return;
+    if (!canSeal()) { setKeys(false); return; }
+    const k = `tt:seal:${code}:${me.id}`;
+    let saved: KeyPairJwk | null = null;
+    try { saved = JSON.parse(sessionStorage.getItem(k) || 'null'); } catch { /* ignore */ }
+    if (saved?.pub && saved.priv) { setKeys(saved); return; }
+    makeKeyPair().then((kp) => { try { sessionStorage.setItem(k, JSON.stringify(kp)); } catch { /* ignore */ } setKeys(kp); }).catch(() => setKeys(false));
+  }, [me, code]);
 
   useEffect(() => {
     fetch(`/api/rooms/${code}`).then(async (r) => {
@@ -55,10 +71,23 @@ export function PlayerApp({ code }: { code: string }) {
   }, [code, lsKey]);
 
   useEffect(() => {
-    if (stage !== 'live' || !me) return;
+    if (stage !== 'live' || !me || keys === null) return;
     const t = connect(code, { key: `p-${me.id}`, role: 'player', id: me.id });
     tr.current = t;
-    const hello = () => t.send({ t: 'hello', player: me });
+    const pub = keys ? keys.pub : null;
+    const hello = () => t.send({ t: 'hello', player: me, pub, seal: Boolean(keys) });
+    const showPrivate = (data: Record<string, unknown>) => {
+      const n = typeof data.n === 'number' ? data.n : 0;
+      if (data.sealed && keys) {
+        const sealed = data.sealed as Sealed;
+        const kid = keyId(sealed.hpub);
+        let k = opened.current.get(kid);
+        if (!k) { k = sharedKey(keys.priv, sealed.hpub); opened.current.set(kid, k); }
+        k.then((key) => unseal(key, sealed))
+          .then((v) => { if (n >= lastPrivate.current) { lastPrivate.current = n; setPriv(v ?? null); } })
+          .catch(() => opened.current.delete(kid));
+      } else if (!keys && 'view' in data) setPriv(data.view ?? null);   // only a phone that can't seal accepts plain views
+    };
     t.onStatus((ok) => { setConnected(ok); if (ok) hello(); });
     t.onPresence((metas) => setHostHere(metas.some((m) => m.role === 'host')));
     t.onMessage((m: Msg) => {
@@ -69,13 +98,13 @@ export function PlayerApp({ code }: { code: string }) {
         const data = m.data as Record<string, unknown>;
         if (data.kind === 'kicked') { try { sessionStorage.removeItem(lsKey); } catch { /* ignore */ } setStage('kicked'); return; }
         if (data.kind === 'ack') { pending.current = pending.current.filter((x) => x.aid !== data.aid); return; }
-        if (data.kind === 'private') { setPriv(data.view ?? null); return; }
+        if (data.kind === 'private') { showPrivate(data); return; }
         if (data.kind === 'buzz') { vibrate([90, 50, 90]); bell(CHIME.small); }
         setDirect({ ...data, _at: Date.now() });
       }
     });
     // Ask again for the view until it arrives (the host may still be loading).
-    const i = setInterval(() => { if (!viewRef.current) t.send({ t: 'sync', from: me.id }); }, 2500);
+    const i = setInterval(() => { if (!viewRef.current) t.send({ t: 'sync', from: me.id, pub, seal: Boolean(keys) }); }, 2500);
     // Realtime can drop a message: resend actions the TV hasn't acknowledged yet.
     const r = setInterval(() => {
       const now = Date.now();
@@ -83,7 +112,7 @@ export function PlayerApp({ code }: { code: string }) {
       for (const x of pending.current) if (now - x.last > 900) { x.last = now; t.send({ t: 'action', from: me.id, aid: x.aid, action: x.action }); }
     }, 300);
     return () => { clearInterval(i); clearInterval(r); t.close(); tr.current = null; };
-  }, [stage, me, code, lsKey]);
+  }, [stage, me, code, lsKey, keys]);
 
   const send = useCallback((action: { type: string } & Record<string, unknown>) => {
     if (!me) return;

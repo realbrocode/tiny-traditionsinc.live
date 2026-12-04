@@ -9,3 +9,5 @@ next-env.d.ts
 test-results/
 playwright-report/
 .DS_Store
+kit/out/
+kit/murder-mystery/.render.html

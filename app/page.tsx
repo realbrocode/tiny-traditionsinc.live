@@ -9,6 +9,9 @@ import { GAMES, ETSY_SHOP_URL, type GameMeta } from '@/lib/games/registry';
 import { UNLOCK_COOKIE, isUnlocked, readToken } from '@/lib/server/unlock';
 import './landing.css';
 
+const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
+const gameCount = NUMBER_WORDS[GAMES.length] ?? String(GAMES.length);
+
 const PHONES: Record<GameMeta['phones'], string> = { none: 'No phones needed', optional: 'Phones optional', best: 'Best with phones' };
 
 const FAQ: { q: string; a: React.ReactNode }[] = [
@@ -56,7 +59,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
 
           <div className="lower">
           <section id="games" className="landing-wrap shelf-sec" aria-labelledby="games-h">
-            <h2 id="games-h" className="sec-h">Ten games. One TV. Zero hosting.</h2>
+            <h2 id="games-h" className="sec-h">{gameCount} games. One TV. Zero hosting.</h2>
             <ul className="shelf">
               {GAMES.map((g) => {
                 const full = isUnlocked(token, g.slug);
@@ -65,6 +68,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                     <div className="cover-art">
                       {g.cover.slice(0, 3).map((c, i) => <span key={c} className={`a${i}`}><Character name={c} mood="still" /></span>)}
                       <span className="cover-badge">{full ? 'UNLOCKED' : 'LIVE'}</span>
+                      {g.premium && <span className="cover-new">New</span>}
                     </div>
                     <h3>{g.title}</h3>
                     <p>{g.tagline}</p>

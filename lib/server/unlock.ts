@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { supabaseServer } from './supabase';
-import { isGameSlug, type GameSlug } from '../games/registry';
+import { inBox, isGameSlug, type GameSlug } from '../games/registry';
 
 /** The codes printed in the PDFs. Mirrored in supabase/seed.sql; the DB wins when configured. */
 const FALLBACK_CODES: Record<string, GameSlug | '*'> = {
@@ -16,6 +16,7 @@ const FALLBACK_CODES: Record<string, GameSlug | '*'> = {
   'LEFT-1Z5Q': 'left-right',
   'HUNT-7F2L': 'treasure-hunt',
   'MISS-4R8N': 'secret-mission',
+  'NOIR-5X2K': 'murder-mystery',
   'PBOX-2026': '*',
 };
 
@@ -74,7 +75,7 @@ export function readToken(token: string | undefined | null): Set<GameSlug | '*'>
 }
 
 export function isUnlocked(set: Set<GameSlug | '*'>, slug: GameSlug): boolean {
-  return set.has('*') || set.has(slug);
+  return set.has(slug) || (set.has('*') && inBox(slug));
 }
 
 export const cookieOptions = {
