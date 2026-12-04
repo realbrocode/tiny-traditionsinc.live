@@ -77,7 +77,8 @@ The QR on each PDF opens `/r/<CODE>`, which stores the unlock in a signed cookie
 | `LEFT-1Z5Q` | Left Right |
 | `HUNT-7F2L` | Treasure Hunt |
 | `MISS-4R8N` | Secret Mission |
-| `PBOX-2026` | Everything (Christmas Party Box) |
+| `NOIR-5X2K` | Murder at the North Pole (sold separately) |
+| `PBOX-2026` | Every game except Murder at the North Pole (Christmas Party Box) |
 
 When Supabase is configured the `unlock_codes` table wins, so a code can be added or retired without a deploy. The built-in list in `lib/server/unlock.ts` is the fallback.
 
@@ -113,4 +114,5 @@ Lighthouse on a production build (`next build && next start`), every host page p
 - **Bingo words.** The reference printable shows a "Santa Hat" square, which isn't in `content/bingo.json`. The game uses the JSON list, so add it there (and run `npm run gen:seed`) if it should be in.
 - **Printable cards** in the studio print through the browser's own print-to-PDF (US Letter or A4), rather than a server-rendered PDF. It needs no server work, works offline and matches the on-screen fonts exactly.
 - **QR codes.** Always `https://tinytraditionsinc.fun/r/<CODE>`.
-- **Party Box.** `PBOX-2026` unlocks every game, Secret Mission included. To keep Secret Mission separate, give the Party Box its own list of games.
+- **Party Box.** `PBOX-2026` unlocks every game except Murder at the North Pole, which is a premium product with its own code (`NOIR-5X2K`). Games marked `premium: true` in `lib/games/registry.ts` are left out of the Party Box (`inBox`). Secret Mission is included.
+- **Murder at the North Pole.** The public `games` row holds only the spoiler-free teaser (`content/murder-mystery-demo.json`). The full story (`content/murder-mystery.json`: every secret, clue and the solution) is served by `GET /api/mystery/story` to unlocked browsers only, with `Cache-Control: private, no-store`.

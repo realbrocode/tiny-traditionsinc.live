@@ -96,11 +96,12 @@
 .cover.accent-butter .cover-art { background: linear-gradient(160deg, #ffe08a, #fff3cc); }
 .cover.accent-pine .cover-art { background: linear-gradient(160deg, #9fd1b8, #e1f1e8); }
 .cover.accent-mint .cover-art { background: linear-gradient(160deg, #b8e2cb, #eef8f2); }
-.cover-art > span:not(.cover-badge) { width: 96px; height: 96px; margin: 0 -10px 8px; }
+.cover-art > span:not(.cover-badge):not(.cover-new) { width: 96px; height: 96px; margin: 0 -10px 8px; }
 .cover-art > span .char { width: 100%; height: 100%; }
 .cover-art > span.a0 { width: 118px; height: 118px; z-index: 1; }
 .cover-art > span.a1 { transform: rotate(8deg); }
 .cover-art > span.a2 { transform: rotate(-8deg); order: -1; }
+.cover-art .cover-new { position: absolute; top: 10px; right: 10px; background: var(--tomato); color: #fff; font: 15px var(--font-display); letter-spacing: 0.06em; padding: 3px 10px; border-radius: 8px; transform: rotate(4deg); }
 .cover-art .cover-badge { position: absolute; top: 10px; left: 10px; background: var(--ink); color: var(--butter); font: 15px var(--font-display); letter-spacing: 0.06em; padding: 3px 10px; border-radius: 8px; transform: rotate(-4deg); }
 .cover h3 { font: 28px var(--font-display); padding: 0 6px; }
 .cover p { font: 500 16px / 1.4 var(--font-ui); color: var(--ink-soft); padding: 0 6px; }
