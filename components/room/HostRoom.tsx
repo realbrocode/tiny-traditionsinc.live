@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { connect, type Msg, type Transport } from '@/lib/room/transport';
+import { canSeal, keyId, makeKeyPair, seal, sharedKey, type KeyPairJwk, type PublicJwk } from '@/lib/room/seal';
 import type { GameSlug } from '@/lib/games/registry';
 import { Character } from '../cast/Character';
 import { Icon } from '../ui/Icon';
@@ -13,6 +14,8 @@ export type PhoneAction = { type: string } & Record<string, unknown>;
 
 export interface HostRoom {
   status: 'off' | 'opening' | 'live' | 'error';
+  /** True while a refreshed host is reconnecting to its saved room. Don't open a new one meanwhile. */
+  resuming: boolean;
   error: string | null;
   code: string | null;
   joinUrl: string | null;
@@ -42,6 +45,10 @@ export function useHostRoom(opts: {
 }): HostRoom {
   const key = `tt:room:${opts.game}`;
   const [status, setStatus] = useState<HostRoom['status']>('off');
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const [resuming, setResuming] = useState(false);
+  const resumingRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
   const [roster, setRoster] = useState<RoomPlayer[]>([]);
@@ -60,14 +67,42 @@ export function useHostRoom(opts: {
   // Private views: send each phone its own, only when it changed (or when asked / on the heartbeat).
   const sentPrivate = useRef<Map<string, string>>(new Map());
   const handled = useRef<Map<string, Set<string>>>(new Map());
+  // Private views are sealed to each phone's public key (see lib/room/seal.ts). A phone's first key is
+  // pinned, so another device can't claim its id and receive its dossier.
+  const hostKeys = useRef<Promise<KeyPairJwk> | null>(null);
+  const pins = useRef<Map<string, PublicJwk>>(new Map());
+  const plainOk = useRef<Set<string>>(new Set());   // phones that said they can't seal (no WebCrypto)
+  const derived = useRef<Map<string, Promise<CryptoKey>>>(new Map());
+  const seq = useRef(0);
+  const pinsKey = `${key}:pins`;
+  const savePins = useCallback(() => {
+    try { localStorage.setItem(pinsKey, JSON.stringify(Object.fromEntries(pins.current))); } catch { /* ignore */ }
+  }, [pinsKey]);
+  const learnKey = useCallback((id: string, pub: unknown, sealable: unknown) => {
+    if (pub && typeof pub === 'object' && keyId(pub as PublicJwk)) {
+      if (!pins.current.has(id)) { pins.current.set(id, pub as PublicJwk); savePins(); }
+    } else if (sealable === false && !pins.current.has(id)) plainOk.current.add(id);
+  }, [savePins]);
   const sendPrivate = useCallback((ids: string[], force = false) => {
     const pv = latest.current.privateView;
     if (!pv || !tr.current) return;
     for (const id of ids) {
       const json = JSON.stringify(pv(id) ?? null);
       if (!force && sentPrivate.current.get(id) === json) continue;
+      const pin = pins.current.get(id);
+      if (!pin && !plainOk.current.has(id)) continue;   // no key yet: wait for the phone's hello
       sentPrivate.current.set(id, json);
-      tr.current.send({ t: 'direct', to: id, data: { kind: 'private', view: JSON.parse(json) } });
+      const n = seq.current = Math.max(seq.current + 1, Date.now());   // keeps rising across a TV reload
+      if (!pin || !canSeal()) { tr.current.send({ t: 'direct', to: id, data: { kind: 'private', n, view: JSON.parse(json) } }); continue; }
+      hostKeys.current ??= makeKeyPair();
+      void (async () => {
+        const hk = await hostKeys.current!;
+        const kid = keyId(pin);
+        let k = derived.current.get(kid);
+        if (!k) { k = sharedKey(hk.priv, pin); derived.current.set(kid, k); }
+        const sealed = await seal(await k, hk.pub, JSON.parse(json));
+        tr.current?.send({ t: 'direct', to: id, data: { kind: 'private', n, sealed } });
+      })().catch(() => { sentPrivate.current.delete(id); });
     }
   }, []);
 
@@ -83,6 +118,7 @@ export function useHostRoom(opts: {
       if (m.t === 'hello' && m.player && typeof m.player === 'object') {
         const p = m.player as RoomPlayer;
         if (!p.id || !p.name) return;
+        learnKey(p.id, m.pub, m.seal);
         setRoster((r) => {
           const i = r.findIndex((x) => x.id === p.id);
           if (i >= 0) { if (r[i].avatar === p.avatar && r[i].name === p.name) return r; const n = r.slice(); n[i] = { id: p.id, name: p.name, avatar: p.avatar }; return n; }
@@ -104,26 +140,30 @@ export function useHostRoom(opts: {
         }
         latest.current.onAction(m.from, m.action as PhoneAction);
       } else if (m.t === 'sync') {
+        if (typeof m.from === 'string') learnKey(m.from, m.pub, m.seal);
         sendView();
         if (typeof m.from === 'string') sendPrivate([m.from], true);
       }
     });
-  }, [sendView, sendPrivate]);
+  }, [sendView, sendPrivate, learnKey]);
 
   // Resume a room after a refresh.
   useEffect(() => {
     let s: Saved | null = null;
     try { s = JSON.parse(localStorage.getItem(key) || 'null'); } catch { /* ignore */ }
     if (!s) return;
+    try { pins.current = new Map(Object.entries(JSON.parse(localStorage.getItem(pinsKey) || '{}'))); } catch { /* ignore */ }
+    resumingRef.current = true; setResuming(true);
     fetch(`/api/rooms/${s.code}/state`, { headers: { 'x-host-secret': s.secret } })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => { setStatus('opening'); attach(s!, Array.isArray(d.state?.roster) ? d.state.roster : []); })
-      .catch(() => { try { localStorage.removeItem(key); } catch { /* ignore */ } });
+      .then((d) => { setStatus('opening'); statusRef.current = 'opening'; attach(s!, Array.isArray(d.state?.roster) ? d.state.roster : []); })
+      .catch(() => { try { localStorage.removeItem(key); localStorage.removeItem(pinsKey); } catch { /* ignore */ } pins.current.clear(); })
+      .finally(() => { resumingRef.current = false; setResuming(false); });
     return () => { tr.current?.close(); tr.current = null; };
-  }, [key, attach]);
+  }, [key, pinsKey, attach]);
 
-  // Tell the game about the roster.
-  useEffect(() => { latest.current.onPlayers(roster); }, [roster]);
+  // Tell the game about the roster, once a room is attached (not the empty roster of a page that is still reconnecting).
+  useEffect(() => { if (saved) latest.current.onPlayers(roster); }, [roster, saved]);
 
   // Broadcast the view whenever it changes, plus a slow heartbeat for anyone who missed one.
   useEffect(() => { if (status === 'live') sendView(); }, [viewJson, status, sendView]);
@@ -155,8 +195,11 @@ export function useHostRoom(opts: {
   }, [saved, roster, viewJson, syncJson]);
 
   const open = useCallback(async () => {
-    if (status === 'opening' || status === 'live') return;
+    if (resumingRef.current || statusRef.current === 'opening' || statusRef.current === 'live') return;
+    statusRef.current = 'opening';
     setStatus('opening'); setError(null);
+    pins.current.clear(); plainOk.current.clear();
+    try { localStorage.removeItem(pinsKey); } catch { /* ignore */ }
     try {
       const r = await fetch('/api/rooms', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ game: latest.current.game }) });
       const d = await r.json();
@@ -168,14 +211,16 @@ export function useHostRoom(opts: {
       setStatus('error');
       setError(e instanceof Error ? e.message : 'Could not open a room');
     }
-  }, [status, key, attach]);
+  }, [key, pinsKey, attach]);
 
   const close = useCallback(() => {
     tr.current?.send({ t: 'closed' });
     tr.current?.close(); tr.current = null;
-    try { localStorage.removeItem(key); } catch { /* ignore */ }
+    try { localStorage.removeItem(key); localStorage.removeItem(pinsKey); } catch { /* ignore */ }
+    pins.current.clear(); plainOk.current.clear();
     setSaved(null); setRoster([]); setStatus('off'); sentPrivate.current.clear();
-  }, [key]);
+    latest.current.onPlayers([]);
+  }, [key, pinsKey]);
 
   const sendTo = useCallback((playerId: string, data: Record<string, unknown>) => tr.current?.send({ t: 'direct', to: playerId, data }), []);
   const broadcast = useCallback((data: Record<string, unknown>) => tr.current?.send({ t: 'direct', to: '*', data }), []);
@@ -186,7 +231,7 @@ export function useHostRoom(opts: {
 
   const joinUrl = saved && typeof window !== 'undefined' ? `${window.location.origin}/join/${saved.code}` : null;
   return {
-    status, error, code: saved?.code ?? null, joinUrl,
+    status, resuming, error, code: saved?.code ?? null, joinUrl,
     roster: roster.map((p) => ({ ...p, online: online.has(p.id) })),
     open, close, sendTo, broadcast, kick,
   };

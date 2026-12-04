@@ -46,7 +46,8 @@ export interface MMPrivate {
   caught: boolean | null;
 }
 
-const KILLER = 'ginger';
+/** The guilty character, read from the loaded story so no id ships in the client code. */
+const killerOf = (st: MMState): string | null => st.story?.characters.find((c) => c.killer)?.id ?? null;
 const PAST_REVEAL: MMStep[] = ['reveal', 'awards'];
 
 export function initMystery(opts: { seed?: number } = {}): MMState {
@@ -167,7 +168,7 @@ export function outcome(st: MMState): { caught: boolean; accused: string[] } {
   const t = tally(st);
   if (!t.length) return { caught: false, accused: [] };
   const accused = t.filter((x) => x.votes === t[0].votes).map((x) => x.character);
-  return { caught: accused.length === 1 && accused[0] === KILLER, accused };
+  return { caught: accused.length === 1 && accused[0] === killerOf(st), accused };
 }
 
 /** Core characters held by nobody who is still in the room. */
@@ -186,8 +187,10 @@ function topOf(votes: Record<string, string>): string[] {
 }
 
 export function awardWinners(st: MMState): { detective: string[]; performance: string[]; dressed: string[] } {
+  const killer = killerOf(st);
+  const killerPlayer = st.players.find((p) => p.character === killer)?.id;
   const detective = Object.entries(st.votes)
-    .filter(([, v]) => v.suspect === KILLER)
+    .filter(([voter, v]) => v.suspect === killer && voter !== killerPlayer)
     .sort((a, b) => a[1].at - b[1].at)
     .map(([voter]) => voter);
   return { detective, performance: topOf(st.awardVotes.performance), dressed: topOf(st.awardVotes.dressed) };
@@ -205,8 +208,8 @@ export function publicView(st: MMState): MMView {
   if (revealed && story) {
     const o = outcome(st);
     result = {
-      tally: tally(st), caught: o.caught, killer: KILLER,
-      killerPlayer: st.players.find((p) => p.character === KILLER)?.id ?? '',
+      tally: tally(st), caught: o.caught, killer: killerOf(st) ?? '',
+      killerPlayer: st.players.find((p) => p.character === killerOf(st))?.id ?? '',
       confession: o.caught ? story.solution.confession : story.solution.gotAway,
     };
   }

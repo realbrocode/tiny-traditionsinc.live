@@ -52,7 +52,7 @@ export default function SecretMissionHost({ serverUnlocked }: { serverUnlocked: 
   });
 
   // This game needs phones: open the room as soon as the party starts.
-  useEffect(() => { if (st.phase === 'play' && room.status === 'off') room.open(); }, [st.phase, room.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (st.phase === 'play' && room.status === 'off' && !room.resuming) room.open(); }, [st.phase, room.status, room.resuming]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Toasts for completed missions and catches. Mission text never shows on the TV.
   const [toast, setToast] = useState<SMState['event']>(null);

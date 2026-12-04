@@ -181,4 +181,26 @@ describe('murder mystery reducer', () => {
     expect(st.story).not.toBeNull();
     expect(st.players.every((p) => p.character === null)).toBe(true);
   });
+  test('the killer comes from the story, not from the code', () => {
+    // Move the guilt to Holly in a copy of the story: outcome and reveal must follow it.
+    const twisted = {
+      ...story,
+      characters: story.characters.map((c) => ({ ...c, killer: c.id === 'holly' ? true : undefined })),
+      solution: { ...story.solution, killer: 'holly' },
+    } as unknown as Story;
+    let st = run(initMystery({ seed: 7 }), { type: 'start' }, { type: 'load', story: twisted }, { type: 'players', players: ids(6).map(P) }, { type: 'cast' });
+    st = toRound(st, 4);
+    st = run(st, { type: 'vote', voter: 'p1', suspect: 'holly', at: 1 }, { type: 'closeVoting' });
+    expect(outcome(st).caught).toBe(true);
+    expect(publicView(st).result!.killer).toBe('holly');
+    expect(awardWinners(st).detective).toEqual(['p1']);
+  });
+
+  test("the killer can't win Sharpest Detective by voting for themself", () => {
+    let st = toRound(cast(6), 4);
+    const g = playerOf(st, 'ginger');
+    const other = st.players.find((p) => p.id !== g)!.id;
+    st = run(st, { type: 'vote', voter: g, suspect: 'ginger', at: 1 }, { type: 'vote', voter: other, suspect: 'ginger', at: 2 }, { type: 'closeVoting' });
+    expect(awardWinners(st).detective).toEqual([other]);
+  });
 });

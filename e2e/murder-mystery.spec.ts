@@ -25,6 +25,16 @@ test('Murder at the North Pole: TV + 6 phones, dossiers, rounds, vote, reveal, a
   const code = (await codeEl.textContent())!.trim();
   await expect(tv.getByRole('button', { name: 'Need 6 more' })).toBeDisabled();
 
+  // An eavesdropper on the room channel (anyone with the room code can listen in).
+  // Local-rooms mode only: the same-browser transport is a BroadcastChannel.
+  const spy = await context.newPage();
+  await spy.goto('/');
+  await spy.evaluate((c) => {
+    const w = window as unknown as { heard: string[] };
+    w.heard = [];
+    new BroadcastChannel(`tt-room-${c}`).onmessage = (e) => w.heard.push(JSON.stringify(e.data));
+  }, code);
+
   const phones: Page[] = [];
   for (const n of NAMES) {
     const p = await context.newPage();
@@ -78,6 +88,12 @@ test('Murder at the North Pole: TV + 6 phones, dossiers, rounds, vote, reveal, a
   for (const p of phones) { await expect.poll(() => count(p)).toBeGreaterThan(0); r1.push(await count(p)); }
   await noLeaks();
 
+  // The TV reloads mid-round (a laptop sleeps, someone hits refresh): same room, same phones.
+  await tv.reload();
+  await expect(tv.locator('.mm-join .room-code')).toHaveText(code, { timeout: 20_000 });
+  await expect(tv.getByRole('button', { name: 'Start round 2' })).toBeVisible();
+  await expect(tv.locator('.mm-warn')).toHaveCount(0);
+
   await tv.getByRole('button', { name: 'Start round 2' }).click();
   await tv.getByRole('button', { name: 'Start round 3' }).click();
   for (let i = 0; i < phones.length; i++) await expect.poll(() => count(phones[i])).toBeGreaterThan(r1[i]);
@@ -103,6 +119,13 @@ test('Murder at the North Pole: TV + 6 phones, dossiers, rounds, vote, reveal, a
   await tv.getByRole('button', { name: 'Show the awards' }).click();
   const end = tv.locator('.overlay');
   for (const a of ['Sharpest Detective', 'Best Performance', 'Best Dressed']) await expect(end).toContainText(a);
+
+  // Nothing private ever crossed the shared channel in the clear.
+  // (The spy hears the same-browser transport, which the built-in test server uses; skip it against a Supabase server.)
+  const heard = (await spy.evaluate(() => (window as unknown as { heard: string[] }).heard)).join('\n');
+  if (!process.env.E2E_BASE_URL) expect(heard.length).toBeGreaterThan(1000);
+  expect(heard).not.toContain('"killer":true');
+  for (const sec of secrets) expect(heard).not.toContain(sec.slice(0, 40));
 });
 
 test('Murder at the North Pole: locked TV shows the spoiler-free demo', async ({ page: tv }) => {
@@ -123,6 +146,7 @@ test('Murder at the North Pole: locked TV shows the spoiler-free demo', async ({
 test('Murder at the North Pole: the Party Box code does not unlock it', async ({ page: tv }) => {
   await fresh(tv);
   await tv.goto('/r/PBOX-2026');
+  await expect(tv.locator('.notice.yes')).toContainText('sold separately');
   await tv.goto('/play/murder-mystery');
   await tv.getByRole('button', { name: 'Start the party' }).click();
   await expect(tv.getByText('Tinsel Malone is dead.')).toBeVisible();

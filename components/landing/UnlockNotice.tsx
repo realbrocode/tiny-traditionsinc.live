@@ -16,7 +16,7 @@ export function UnlockNotice({ kind }: { kind: 'invalid' | 'all' }) {
   if (kind === 'all') {
     return (
       <div className="notice yes" role="status">
-        <b>Party Box unlocked!</b> Every game below is yours, in full, on this device. Pick one and press play.
+        <b>Party Box unlocked!</b> Every Party Box game below is yours, in full, on this device. Pick one and press play. (Murder at the North Pole is sold separately.)
       </div>
     );
   }

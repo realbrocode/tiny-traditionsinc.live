@@ -63,7 +63,7 @@ export default function MurderMysteryHost({ serverUnlocked }: { serverUnlocked: 
       else if (a.type === 'awardVote' && (a.kind === 'performance' || a.kind === 'dressed')) dispatch({ type: 'awardVote', voter: id, kind: a.kind, target: String(a.target) });
     },
   });
-  useEffect(() => { if (live && room.status === 'off') room.open(); }, [live, room.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (live && room.status === 'off' && !room.resuming) room.open(); }, [live, room.status, room.resuming]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Reveal staging is TV-only theatre: 0 = tally, 1 = verdict, 2 = unmasked.
   const [stage, setStage] = useState(0);
