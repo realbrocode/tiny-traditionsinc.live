@@ -50,7 +50,7 @@
     },
     {
       "id": "ginger", "name": "Ginger Snap", "role": "Bookkeeper of the Silver Bell Lounge", "core": true, "killer": true, "avatar": "gingerbread",
-      "costume": "A green velvet coat, round spectacles and a neat bun. Carry a little notebook.",
+      "costume": "Round spectacles, a neat bun and a sensible cardigan. Carry a little notebook and pencil.",
       "teaser": "Ginger keeps the books, the keys and her opinions to herself.",
       "bio": "You have kept the Silver Bell's books for eight years. You know where every dollar goes. Lately, some of them have gone to you.",
       "secret": "You poisoned Tinsel. For a year you have been quietly moving money from the club's books to pay for your little sister Clementine's hospital care. This week Tinsel found the second set of numbers. At 11:38 you took the rat powder from the storeroom with your key, and at 11:40, while he was out front, you stirred it into his mug on the office desk. You collected your coat at 11:52 and came back in as if nothing had happened.",
@@ -175,7 +175,7 @@
     },
     {
       "id": "sally", "name": "Sugarplum Sally", "role": "Club photographer", "core": false, "avatar": "lights",
-      "costume": "A pillbox hat, a pretty dress and a camera on a strap.",
+      "costume": "A pillbox hat, a dress in Christmas green and a camera on a strap.",
       "teaser": "Sally's flashbulbs catch everything. Smile.",
       "bio": "You take the photos the guests buy at the end of the night. Your camera stamps the time on every picture.",
       "secret": "You have been sneaking photos of the guests in compromising moments, to sell to Snowy Vance's newspaper.",
